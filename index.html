@@ -15,11 +15,25 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --danger: #ef4444;
-      --success: #10b981;
+      --scroll-thumb: #94a3b8;
+      --scroll-track: #f1f5f9;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Barra de desplazamiento visible */
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+    .panel-body::-webkit-scrollbar { width: 8px; }
+    .panel-body::-webkit-scrollbar-track { background: var(--scroll-track); border-radius: 6px; }
+    .panel-body::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 6px; }
+    .panel-body::-webkit-scrollbar-thumb:hover { background: #64748b; }
 
     /* Barra superior */
     header {
@@ -32,7 +46,7 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .header-left, .header-right { display: flex; align-items: center; gap: 10px; }
+    .header-left, .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     h1 { font-size: 1.1rem; font-weight: 700; }
     input[type="date"], button {
       padding: 7px 12px;
@@ -44,6 +58,30 @@
     }
     button.primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
     button:hover { opacity: 0.9; }
+
+    /* Pestañas para celular (ocultas en escritorio) */
+    .mobile-tabs {
+      display: none;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      gap: 8px;
+    }
+    .mobile-tab-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .mobile-tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
     /* Layout principal */
     main {
@@ -69,11 +107,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-    .panel-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px;
     }
 
     /* Tarjetas de actividades (Piezas) */
@@ -141,8 +174,8 @@
     }
 
     /* Mapa y resumen de ruta */
-    .map-container { position: relative; display: flex; flex-direction: column; }
-    #map { flex: 1; width: 100%; }
+    .map-container { position: relative; display: flex; flex-direction: column; height: 100%; }
+    #map { flex: 1; width: 100%; height: 100%; }
     .route-summary {
       position: absolute;
       bottom: 20px;
@@ -183,16 +216,35 @@
       box-shadow: 0 2px 5px rgba(0,0,0,0.3);
     }
 
+    /* Vista móvil con 2 pestañas */
     @media (max-width: 900px) {
-      body { overflow: auto; height: auto; }
-      main { grid-template-columns: 1fr; height: auto; }
-      .panel { height: 380px; }
-      .map-container { height: 420px; min-height: 420px; }
-      #map { flex: none; height: 100%; width: 100%; }
+      .mobile-tabs { display: flex; }
+      main {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        overflow: hidden;
+      }
+      .panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .panel-catalog { height: 210px; flex-shrink: 0; }
+      .panel-timeline { flex: 1; min-height: 240px; }
+      .map-container {
+        flex: 1;
+        height: 100%;
+        min-height: 360px;
+      }
+      #map { flex: 1; width: 100%; height: 100%; }
+
+      body.mobile-view-schedule .map-container { display: none; }
+      body.mobile-view-map .panel-catalog,
+      body.mobile-view-map .panel-timeline { display: none; }
     }
   </style>
 </head>
-<body>
+<body class="mobile-view-schedule">
 
   <header>
     <div class="header-left">
@@ -207,11 +259,20 @@
     </div>
   </header>
 
+  <nav class="mobile-tabs" aria-label="Vistas en celular">
+    <button type="button" class="mobile-tab-btn active" id="tabSchedule" onclick="switchMobileTab('schedule')">
+      📅 Actividades y Horario
+    </button>
+    <button type="button" class="mobile-tab-btn" id="tabMap" onclick="switchMobileTab('map')">
+      🗺️ Mapa y Ruta
+    </button>
+  </nav>
+
   <div id="toast" class="toast"></div>
 
   <main>
     <!-- 1. Catálogo de Piezas -->
-    <section class="panel">
+    <section class="panel panel-catalog">
       <div class="panel-header">
         <span>1. Actividades (Arrastra)</span>
       </div>
@@ -219,7 +280,7 @@
     </section>
 
     <!-- 2. Línea de tiempo del día -->
-    <section class="panel">
+    <section class="panel panel-timeline">
       <div class="panel-header">
         <span>2. Horario del Día</span>
         <small id="dayLabel" style="color:var(--muted); font-weight:normal;"></small>
@@ -239,7 +300,6 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    // --- CATÁLOGO DE ACTIVIDADES PREESTRUCTURADAS (Puedes editar/ampliar este arreglo) ---
     const ACTIVITIES = [
       {
         id: "act-1",
@@ -309,17 +369,14 @@
       }
     ];
 
-    // Configuración de jornada: 08:00 a 22:30 en intervalos de 30 minutos
     const START_HOUR = 8;
     const END_HOUR = 22;
     const STEP_MINS = 30;
 
-    // Estado guardado en localStorage por fecha: { "2026-11-29": [ { instanceId, activityId, startMins } ] }
     let schedules = JSON.parse(localStorage.getItem("rec_schedules") || "{}");
     let currentDate = new Date().toISOString().split("T")[0];
     let draggedActivityId = null;
 
-    // Inicializar Mapa Leaflet centrado en Lima
     const map = L.map("map").setView([-12.125, -77.028], 13);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '&copy; OpenStreetMap contributors'
@@ -327,7 +384,24 @@
     let markersLayer = L.layerGroup().addTo(map);
     let routeLayer = null;
 
-    // Utilidades de tiempo
+    function switchMobileTab(tab) {
+      const btnSchedule = document.getElementById("tabSchedule");
+      const btnMap = document.getElementById("tabMap");
+
+      if (tab === "map") {
+        document.body.classList.remove("mobile-view-schedule");
+        document.body.classList.add("mobile-view-map");
+        btnMap.classList.add("active");
+        btnSchedule.classList.remove("active");
+        setTimeout(() => map.invalidateSize(), 120);
+      } else {
+        document.body.classList.remove("mobile-view-map");
+        document.body.classList.add("mobile-view-schedule");
+        btnSchedule.classList.add("active");
+        btnMap.classList.remove("active");
+      }
+    }
+
     function minsToTime(totalMins) {
       const h = Math.floor(totalMins / 60).toString().padStart(2, "0");
       const m = (totalMins % 60).toString().padStart(2, "0");
@@ -341,7 +415,6 @@
       setTimeout(() => { t.style.display = "none"; }, 3200);
     }
 
-    // Renderizar catálogo
     function renderCatalog() {
       const container = document.getElementById("catalogList");
       container.innerHTML = "";
@@ -362,7 +435,6 @@
       });
     }
 
-    // Renderizar grilla horaria del día
     function renderTimeline() {
       const container = document.getElementById("timelineContainer");
       container.innerHTML = "";
@@ -382,7 +454,6 @@
         const content = document.createElement("div");
         content.className = "slot-content";
 
-        // Verificar si inicia una actividad en este bloque
         const item = dayItems.find(i => i.startMins === m);
         if (item) {
           const act = ACTIVITIES.find(a => a.id === item.activityId);
@@ -403,7 +474,6 @@
           }
         }
 
-        // Eventos Drag & Drop en cada fila horaria
         slot.addEventListener("dragover", e => {
           e.preventDefault();
           slot.classList.add("drag-over");
@@ -426,7 +496,6 @@
       updateMapAndRoute(dayItems);
     }
 
-    // Validación tipo rompecabezas (horario permitido + sin solapamiento)
     function tryPlaceActivity(activityId, startMins) {
       const act = ACTIVITIES.find(a => a.id === activityId);
       if (!act) return;
@@ -479,7 +548,6 @@
       localStorage.setItem("rec_schedules", JSON.stringify(schedules));
     }
 
-    // Actualizar marcadores numerados y consultar ruta OSRM
     async function updateMapAndRoute(dayItems) {
       markersLayer.clearLayers();
       if (routeLayer) {
@@ -525,7 +593,6 @@
         return;
       }
 
-      // Consultar ruta real en OSRM público
       const coordsParam = orderedActs.map(a => `${a.lng},${a.lat}`).join(";");
       try {
         const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordsParam}?overview=full&geometries=geojson`);
@@ -547,13 +614,11 @@
           `;
         }
       } catch (err) {
-        // Fallback línea recta si falla la red
         routeLayer = L.polyline(bounds, { color: "#2563eb", dashArray: "6,6" }).addTo(map);
         summaryEl.innerHTML = `<strong>${orderedActs.length} paradas programadas</strong> (ruta referencial).`;
       }
     }
 
-    // Exportar / Importar JSON para compartir entre dos personas
     function exportJSON() {
       const blob = new Blob([JSON.stringify(schedules, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
@@ -579,7 +644,6 @@
       reader.readAsText(file);
     }
 
-    // Inicialización
     const datePicker = document.getElementById("datePicker");
     datePicker.value = currentDate;
     datePicker.addEventListener("change", e => {
@@ -589,8 +653,11 @@
 
     renderCatalog();
     renderTimeline();
-    setTimeout(() => map.invalidateSize(), 250);
-    window.addEventListener("resize", () => map.invalidateSize());
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 900 || document.body.classList.contains("mobile-view-map")) {
+        map.invalidateSize();
+      }
+    });
   </script>
 </body>
 </html>
