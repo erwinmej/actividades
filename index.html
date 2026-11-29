@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planificador Recreativo Georreferenciado</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --panel: #ffffff;
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Barra superior */
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .header-left, .header-right { display: flex; align-items: center; gap: 10px; }
+    h1 { font-size: 1.1rem; font-weight: 700; }
+    input[type="date"], button {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      background: #fff;
+      cursor: pointer;
+    }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+    button:hover { opacity: 0.9; }
+
+    /* Layout principal */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 280px 360px 1fr;
+      overflow: hidden;
+    }
+
+    .panel {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 12px 15px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    /* Tarjetas de actividades (Piezas) */
+    .activity-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      cursor: grab;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      transition: transform 0.1s ease;
+    }
+    .activity-card:active { cursor: grabbing; transform: scale(0.98); }
+    .activity-title { font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; }
+    .activity-meta { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; }
+
+    /* Línea de tiempo (Tablero) */
+    .timeline-slot {
+      display: flex;
+      border-bottom: 1px dashed var(--border);
+      min-height: 36px;
+      position: relative;
+      transition: background 0.15s;
+    }
+    .timeline-slot.drag-over { background: var(--primary-light); }
+    .slot-time {
+      width: 55px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 4px 6px;
+      border-right: 1px solid var(--border);
+      user-select: none;
+    }
+    .slot-content {
+      flex: 1;
+      padding: 2px 6px;
+      position: relative;
+    }
+
+    /* Bloque encajado */
+    .scheduled-block {
+      background: var(--primary-light);
+      border: 1px solid var(--primary);
+      border-left: 5px solid var(--primary);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      box-shadow: 0 2px 4px rgba(37, 99, 235, 0.12);
+    }
+    .scheduled-block strong { display: block; font-size: 0.88rem; }
+    .scheduled-block span { font-size: 0.75rem; color: #1e40af; }
+    .remove-btn {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-weight: bold;
+      padding: 0 4px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* Mapa y resumen de ruta */
+    .map-container { position: relative; display: flex; flex-direction: column; }
+    #map { flex: 1; width: 100%; }
+    .route-summary {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 12px 16px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      max-width: 320px;
+    }
+    .toast {
+      position: fixed;
+      top: 65px;
+      right: 20px;
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      z-index: 2000;
+      display: none;
+    }
+    .custom-marker {
+      background: var(--primary);
+      color: #fff;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.85rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    @media (max-width: 900px) {
+      body { overflow: auto; height: auto; }
+      main { grid-template-columns: 1fr; height: auto; }
+      .panel { height: 420px; }
+      #map { height: 400px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <h1>🧩 Ruta & Horario Recreativo</h1>
+      <input type="date" id="datePicker" />
+    </div>
+    <div class="header-right">
+      <button onclick="clearDay()">Limpiar día</button>
+      <button onclick="exportJSON()">Exportar JSON</button>
+      <button class="primary" onclick="document.getElementById('importFile').click()">Importar JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <main>
+    <!-- 1. Catálogo de Piezas -->
+    <section class="panel">
+      <div class="panel-header">
+        <span>1. Actividades (Arrastra)</span>
+      </div>
+      <div class="panel-body" id="catalogList"></div>
+    </section>
+
+    <!-- 2. Línea de tiempo del día -->
+    <section class="panel">
+      <div class="panel-header">
+        <span>2. Horario del Día</span>
+        <small id="dayLabel" style="color:var(--muted); font-weight:normal;"></small>
+      </div>
+      <div class="panel-body" id="timelineContainer"></div>
+    </section>
+
+    <!-- 3. Mapa y Ruta -->
+    <section class="map-container">
+      <div id="map"></div>
+      <div class="route-summary" id="routeSummary">
+        <strong>Resumen de Ruta:</strong><br/>
+        Arrastra al menos 2 actividades al horario para trazar el recorrido.
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // --- CATÁLOGO DE ACTIVIDADES PREESTRUCTURADAS (Puedes editar/ampliar este arreglo) ---
+    const ACTIVITIES = [
+      {
+        id: "act-1",
+        name: "Desayuno / Café en Barranco",
+        category: "Gastronomía",
+        durationMins: 60,
+        openHour: 8,
+        closeHour: 13,
+        lat: -12.1491,
+        lng: -77.0219,
+        color: "#f59e0b"
+      },
+      {
+        id: "act-2",
+        name: "Caminata Malecón de Miraflores",
+        category: "Aire libre",
+        durationMins: 90,
+        openHour: 8,
+        closeHour: 21,
+        lat: -12.1264,
+        lng: -77.0366,
+        color: "#10b981"
+      },
+      {
+        id: "act-3",
+        name: "Almuerzo Marino (Chorrillos)",
+        category: "Gastronomía",
+        durationMins: 90,
+        openHour: 12,
+        closeHour: 17,
+        lat: -12.1647,
+        lng: -77.0268,
+        color: "#ef4444"
+      },
+      {
+        id: "act-4",
+        name: "Tarde de Juegos / Bolos / Cine",
+        category: "Entretenimiento",
+        durationMins: 120,
+        openHour: 11,
+        closeHour: 22,
+        lat: -12.1319,
+        lng: -77.0303,
+        color: "#8b5cf6"
+      },
+      {
+        id: "act-5",
+        name: "Circuito Mágico del Agua",
+        category: "Paseo nocturno",
+        durationMins: 90,
+        openHour: 15,
+        closeHour: 22,
+        lat: -12.0706,
+        lng: -77.0338,
+        color: "#06b6d4"
+      },
+      {
+        id: "act-6",
+        name: "Noche de Karaoke & Piqueos",
+        category: "Música",
+        durationMins: 150,
+        openHour: 18,
+        closeHour: 23,
+        lat: -12.1215,
+        lng: -77.0292,
+        color: "#ec4899"
+      }
+    ];
+
+    // Configuración de jornada: 08:00 a 22:30 en intervalos de 30 minutos
+    const START_HOUR = 8;
+    const END_HOUR = 22;
+    const STEP_MINS = 30;
+
+    // Estado guardado en localStorage por fecha: { "2026-11-29": [ { instanceId, activityId, startMins } ] }
+    let schedules = JSON.parse(localStorage.getItem("rec_schedules") || "{}");
+    let currentDate = new Date().toISOString().split("T")[0];
+    let draggedActivityId = null;
+
+    // Inicializar Mapa Leaflet centrado en Lima
+    const map = L.map("map").setView([-12.125, -77.028], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    let markersLayer = L.layerGroup().addTo(map);
+    let routeLayer = null;
+
+    // Utilidades de tiempo
+    function minsToTime(totalMins) {
+      const h = Math.floor(totalMins / 60).toString().padStart(2, "0");
+      const m = (totalMins % 60).toString().padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3200);
+    }
+
+    // Renderizar catálogo
+    function renderCatalog() {
+      const container = document.getElementById("catalogList");
+      container.innerHTML = "";
+      ACTIVITIES.forEach(act => {
+        const card = document.createElement("div");
+        card.className = "activity-card";
+        card.style.borderLeftColor = act.color;
+        card.draggable = true;
+        card.innerHTML = `
+          <div class="activity-title">${act.name}</div>
+          <div class="activity-meta">
+            <span>⏱ ${act.durationMins} min</span>
+            <span>🕒 ${act.openHour}:00 - ${act.closeHour}:00</span>
+          </div>
+        `;
+        card.addEventListener("dragstart", () => { draggedActivityId = act.id; });
+        container.appendChild(card);
+      });
+    }
+
+    // Renderizar grilla horaria del día
+    function renderTimeline() {
+      const container = document.getElementById("timelineContainer");
+      container.innerHTML = "";
+      document.getElementById("dayLabel").textContent = currentDate;
+
+      const dayItems = (schedules[currentDate] || []).sort((a, b) => a.startMins - b.startMins);
+
+      for (let m = START_HOUR * 60; m <= END_HOUR * 60; m += STEP_MINS) {
+        const slot = document.createElement("div");
+        slot.className = "timeline-slot";
+        slot.dataset.mins = m;
+
+        const timeLabel = document.createElement("div");
+        timeLabel.className = "slot-time";
+        timeLabel.textContent = minsToTime(m);
+
+        const content = document.createElement("div");
+        content.className = "slot-content";
+
+        // Verificar si inicia una actividad en este bloque
+        const item = dayItems.find(i => i.startMins === m);
+        if (item) {
+          const act = ACTIVITIES.find(a => a.id === item.activityId);
+          if (act) {
+            const slotsCount = act.durationMins / STEP_MINS;
+            const block = document.createElement("div");
+            block.className = "scheduled-block";
+            block.style.borderLeftColor = act.color;
+            block.style.minHeight = `${slotsCount * 34}px`;
+            block.innerHTML = `
+              <div>
+                <strong>${act.name}</strong>
+                <span>${minsToTime(item.startMins)} – ${minsToTime(item.startMins + act.durationMins)} (${act.durationMins} min)</span>
+              </div>
+              <button class="remove-btn" title="Quitar" onclick="removeScheduled('${item.instanceId}')">&times;</button>
+            `;
+            content.appendChild(block);
+          }
+        }
+
+        // Eventos Drag & Drop en cada fila horaria
+        slot.addEventListener("dragover", e => {
+          e.preventDefault();
+          slot.classList.add("drag-over");
+        });
+        slot.addEventListener("dragleave", () => slot.classList.remove("drag-over"));
+        slot.addEventListener("drop", e => {
+          e.preventDefault();
+          slot.classList.remove("drag-over");
+          if (draggedActivityId) {
+            tryPlaceActivity(draggedActivityId, m);
+            draggedActivityId = null;
+          }
+        });
+
+        slot.appendChild(timeLabel);
+        slot.appendChild(content);
+        container.appendChild(slot);
+      }
+
+      updateMapAndRoute(dayItems);
+    }
+
+    // Validación tipo rompecabezas (horario permitido + sin solapamiento)
+    function tryPlaceActivity(activityId, startMins) {
+      const act = ACTIVITIES.find(a => a.id === activityId);
+      if (!act) return;
+
+      const endMins = startMins + act.durationMins;
+      const openMins = act.openHour * 60;
+      const closeMins = act.closeHour * 60;
+
+      if (startMins < openMins || endMins > closeMins) {
+        showToast(`⚠️ "${act.name}" solo disponible de ${act.openHour}:00 a ${act.closeHour}:00.`);
+        return;
+      }
+
+      const dayItems = schedules[currentDate] || [];
+      const hasOverlap = dayItems.some(existing => {
+        const exAct = ACTIVITIES.find(a => a.id === existing.activityId);
+        const exEnd = existing.startMins + exAct.durationMins;
+        return startMins < exEnd && endMins > existing.startMins;
+      });
+
+      if (hasOverlap) {
+        showToast("⚠️ Ese horario ya está ocupado por otra actividad.");
+        return;
+      }
+
+      dayItems.push({
+        instanceId: "inst-" + Date.now(),
+        activityId: act.id,
+        startMins
+      });
+
+      schedules[currentDate] = dayItems;
+      saveState();
+      renderTimeline();
+    }
+
+    function removeScheduled(instanceId) {
+      schedules[currentDate] = (schedules[currentDate] || []).filter(i => i.instanceId !== instanceId);
+      saveState();
+      renderTimeline();
+    }
+
+    function clearDay() {
+      schedules[currentDate] = [];
+      saveState();
+      renderTimeline();
+    }
+
+    function saveState() {
+      localStorage.setItem("rec_schedules", JSON.stringify(schedules));
+    }
+
+    // Actualizar marcadores numerados y consultar ruta OSRM
+    async function updateMapAndRoute(dayItems) {
+      markersLayer.clearLayers();
+      if (routeLayer) {
+        map.removeLayer(routeLayer);
+        routeLayer = null;
+      }
+
+      const orderedActs = dayItems
+        .sort((a, b) => a.startMins - b.startMins)
+        .map(item => ({
+          ...ACTIVITIES.find(a => a.id === item.activityId),
+          startMins: item.startMins
+        }))
+        .filter(Boolean);
+
+      const summaryEl = document.getElementById("routeSummary");
+
+      if (orderedActs.length === 0) {
+        summaryEl.innerHTML = "<strong>Resumen de Ruta:</strong><br/>Arrastra actividades al horario para ver el mapa.";
+        return;
+      }
+
+      const bounds = [];
+      orderedActs.forEach((act, idx) => {
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="custom-marker" style="background:${act.color}">${idx + 1}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+
+        L.marker([act.lat, act.lng], { icon })
+          .bindPopup(`<b>${idx + 1}. ${act.name}</b><br/>Inicio: ${minsToTime(act.startMins)}`)
+          .addTo(markersLayer);
+
+        bounds.push([act.lat, act.lng]);
+      });
+
+      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
+
+      if (orderedActs.length === 1) {
+        summaryEl.innerHTML = `<strong>1 parada programada:</strong><br/>${orderedActs[0].name}`;
+        return;
+      }
+
+      // Consultar ruta real en OSRM público
+      const coordsParam = orderedActs.map(a => `${a.lng},${a.lat}`).join(";");
+      try {
+        const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordsParam}?overview=full&geometries=geojson`);
+        const data = await res.json();
+
+        if (data.routes && data.routes.length > 0) {
+          const route = data.routes[0];
+          routeLayer = L.geoJSON(route.geometry, {
+            style: { color: "#2563eb", weight: 5, opacity: 0.8 }
+          }).addTo(map);
+
+          const km = (route.distance / 1000).toFixed(1);
+          const mins = Math.round(route.duration / 60);
+
+          summaryEl.innerHTML = `
+            <strong>Ruta del Día (${orderedActs.length} paradas):</strong><br/>
+            🚗 Distancia total: <b>${km} km</b><br/>
+            ⏱ Tiempo en traslado: <b>~${mins} min</b>
+          `;
+        }
+      } catch (err) {
+        // Fallback línea recta si falla la red
+        routeLayer = L.polyline(bounds, { color: "#2563eb", dashArray: "6,6" }).addTo(map);
+        summaryEl.innerHTML = `<strong>${orderedActs.length} paradas programadas</strong> (ruta referencial).`;
+      }
+    }
+
+    // Exportar / Importar JSON para compartir entre dos personas
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(schedules, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `itinerario-${currentDate}.json`;
+      a.click();
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          schedules = JSON.parse(e.target.result);
+          saveState();
+          renderTimeline();
+          showToast("✅ Itinerario cargado correctamente.");
+        } catch {
+          showToast("⚠️ El archivo JSON no es válido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Inicialización
+    const datePicker = document.getElementById("datePicker");
+    datePicker.value = currentDate;
+    datePicker.addEventListener("change", e => {
+      currentDate = e.target.value;
+      renderTimeline();
+    });
+
+    renderCatalog();
+    renderTimeline();
+  </script>
+</body>
+</html>
