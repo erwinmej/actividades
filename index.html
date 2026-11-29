@@ -186,8 +186,9 @@
     @media (max-width: 900px) {
       body { overflow: auto; height: auto; }
       main { grid-template-columns: 1fr; height: auto; }
-      .panel { height: 420px; }
-      #map { height: 400px; }
+      .panel { height: 380px; }
+      .map-container { height: 420px; min-height: 420px; }
+      #map { flex: none; height: 100%; width: 100%; }
     }
   </style>
 </head>
@@ -588,6 +589,8 @@
 
     renderCatalog();
     renderTimeline();
+    setTimeout(() => map.invalidateSize(), 250);
+    window.addEventListener("resize", () => map.invalidateSize());
   </script>
 </body>
 </html>
