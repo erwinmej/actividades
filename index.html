@@ -356,15 +356,8 @@
     }
     .export-title { font-size: 1.35rem; font-weight: 800; margin-bottom: 4px; }
     .export-sub { font-size: 0.9rem; color: #475569; margin-bottom: 14px; }
-    .export-map-box {
-      width: 100%;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      overflow: hidden;
-      margin-bottom: 16px;
-      background: #f8fafc;
-    }
-    .export-map-box img { width: 100%; height: 340px; object-fit: cover; display: block; }
+    .export-map-box { display: flex; justify-content: center; align-items: center; padding: 8px; }
+    .export-map-box img { max-width: 100%; max-height: 380px; width: auto; height: auto; object-fit: contain; display: block; border-radius: 6px; }
     .export-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     .export-table th, .export-table td {
       border: 1px solid #cbd5e1;
@@ -386,8 +379,8 @@
         border-right: none;
         border-bottom: 1px solid var(--border);
       }
-      .panel-catalog { height: 230px; flex-shrink: 0; }
-      .panel-timeline { flex: 1; min-height: 240px; }
+      .panel-catalog { height: 320px; flex-shrink: 0; }
+      .panel-timeline { flex: 1; min-height: 200px; }
       .map-container {
         flex: 1;
         height: 100%;
@@ -592,343 +585,343 @@
   <script>
     // --- CATÁLOGO BASE IMPORTADO DESDE TU EXCEL ---
     const BASE_ACTIVITIES = [
-      {
-        "id": "act-1",
-        "horario": "Mañana",
-        "categoria": "desayuno",
-        "nombre": "Desayuno / Café en Barranco",
-        "tipo": "Gastronomía",
-        "duracionmin": 60,
-        "horaabre": 8,
-        "horacierra": 13,
-        "link": "https://maps.app.goo.gl/EcdJNc3xSVYN5rVg6",
-        "lat": -12.149961,
-        "lng": -77.021691,
-        "detalles": "Improvisar"
-      },
-      {
-        "id": "act-2",
-        "horario": "Mañana",
-        "categoria": "desayuno",
-        "nombre": "Desayuno / Centro de Lima",
-        "tipo": "Gastronomía",
-        "duracionmin": 60,
-        "horaabre": 8,
-        "horacierra": 13,
-        "link": "https://maps.app.goo.gl/i16czmux5JpLTX336",
-        "lat": -12.046849,
-        "lng": -77.03191,
-        "detalles": "Improvisar"
-      },
-      {
-        "id": "act-3",
-        "horario": "Variado",
-        "categoria": "desayuno",
-        "nombre": "La Posada Del Mirador",
-        "tipo": "Gastronomía",
-        "duracionmin": 90,
-        "horaabre": 8,
-        "horacierra": 12,
-        "link": "https://maps.app.goo.gl/K7BAYySQzsxVLENDA",
-        "lat": -12.149567,
-        "lng": -77.023396,
-        "detalles": "Vista al mar"
-      },
-      {
-        "id": "act-4",
-        "horario": "Variado",
-        "categoria": "almuerzo",
-        "nombre": "Restaurante Javier (Barranco)",
-        "tipo": "Gastronomía",
-        "duracionmin": 90,
-        "horaabre": 11,
-        "horacierra": 22,
-        "link": "https://maps.app.goo.gl/wi4MVGbhsWSZURgH6",
-        "lat": -12.149831,
-        "lng": -77.023303,
-        "detalles": "Vista al mar, aunque depende del sitio creo jj"
-      },
-      {
-        "id": "act-5",
-        "horario": "Variado",
-        "categoria": "almuerzo/cena",
-        "nombre": "Restaurante Comida Coreana NODAJI",
-        "tipo": "Gastronomía",
-        "duracionmin": 90,
-        "horaabre": 12,
-        "horacierra": 20,
-        "link": "https://maps.app.goo.gl/nxpeKaM2KLJFm7ZE8",
-        "lat": -12.102718,
-        "lng": -77.001182,
-        "detalles": "Por ir"
-      },
-      {
-        "id": "act-6",
-        "horario": "Variado",
-        "categoria": "paseo",
-        "nombre": "Circuito Mágico del Agua",
-        "tipo": "Paseo",
-        "duracionmin": 90,
-        "horaabre": 15,
-        "horacierra": 22,
-        "link": "https://maps.app.goo.gl/mfNCLtRSisJGiWWm9",
-        "lat": -12.07053,
-        "lng": -77.033091,
-        "detalles": "Tarde o noche"
-      },
-      {
-        "id": "act-7",
-        "horario": "Variado",
-        "categoria": "paseo",
-        "nombre": "Paseo por Barranco",
-        "tipo": "Paseo",
-        "duracionmin": 90,
-        "horaabre": 8,
-        "horacierra": 22,
-        "link": "https://maps.app.goo.gl/EcdJNc3xSVYN5rVg6",
-        "lat": -12.149397,
-        "lng": -77.021157,
-        "detalles": "Improvisar"
-      },
-      {
-        "id": "act-8",
-        "horario": "Variado",
-        "categoria": "paseo",
-        "nombre": "Paseo por el centro de Lima",
-        "tipo": "Paseo",
-        "duracionmin": 90,
-        "horaabre": 8,
-        "horacierra": 23,
-        "link": "https://maps.app.goo.gl/i16czmux5JpLTX336",
-        "lat": -12.045999,
-        "lng": -77.03058,
-        "detalles": "Improvisar"
-      },
-      {
-        "id": "act-9",
-        "horario": "Variado",
-        "categoria": "paseo",
-        "nombre": "Caminata Malecón de Miraflores",
-        "tipo": "Paseo",
-        "duracionmin": 90,
-        "horaabre": 8,
-        "horacierra": 23,
-        "link": "https://maps.app.goo.gl/7b3ffmy5k6sPwDeE7",
-        "lat": -12.127638,
-        "lng": -77.035593,
-        "detalles": "Improvisar"
-      },
-      {
-        "id": "act-10",
-        "horario": "Variado",
-        "categoria": "café",
-        "nombre": "La Caffetteria di Lonato",
-        "tipo": "Gastronomía",
-        "duracionmin": 150,
-        "horaabre": 7,
-        "horacierra": 23,
-        "link": "https://maps.app.goo.gl/GJV7sjsxYG79MvNq6",
-        "lat": -12.115908,
-        "lng": -77.041589,
-        "detalles": "Temática f1"
-      },
-      {
-        "id": "act-11",
-        "horario": "Variado",
-        "categoria": "café",
-        "nombre": "PODIUM racing café",
-        "tipo": "Entretenimiento",
-        "duracionmin": 150,
-        "horaabre": 11,
-        "horacierra": 20,
-        "link": "https://maps.app.goo.gl/Db6hwcdXX73PZyrQ7",
-        "lat": -12.088343,
-        "lng": -77.031772,
-        "detalles": "simuladores, parece que tambipen es café"
-      },
-      {
-        "id": "act-12",
-        "horario": "Variado",
-        "categoria": "juegos de mesa",
-        "nombre": "Ludic (Miraflores)",
-        "tipo": "Entretenimiento",
-        "duracionmin": 90,
-        "horaabre": 8,
-        "horacierra": 23,
-        "link": "https://www.instagram.com/ludiccoffeebar/",
-        "lat": -12.121128,
-        "lng": -77.033017,
-        "detalles": "Para probar juegos de mesa"
-      },
-      {
-        "id": "act-13",
-        "horario": "Variado",
-        "categoria": "cine",
-        "nombre": "Cineplanet (Mall del Sur)",
-        "tipo": "Entretenimiento",
-        "duracionmin": 120,
-        "horaabre": 14,
-        "horacierra": 23,
-        "link": "https://www.cineplanet.com.pe/cinemas/cp-mall-del-sur",
-        "lat": -12.15591,
-        "lng": -76.981612,
-        "detalles": "buscar cartelera según día y hora :P"
-      },
-      {
-        "id": "act-14",
-        "horario": "Variado",
-        "categoria": "cine",
-        "nombre": "Cineplanet (Primavera)",
-        "tipo": "Entretenimiento",
-        "duracionmin": 120,
-        "horaabre": 14,
-        "horacierra": 23,
-        "link": "https://www.cineplanet.com.pe/cinemas/cp-primavera",
-        "lat": -12.111444,
-        "lng": -77.002025,
-        "detalles": "buscar cartelera según día y hora :P"
-      },
-      {
-        "id": "act-15",
-        "horario": "Variado",
-        "categoria": "cine",
-        "nombre": "CineMark (Plaza Lima Sur)",
-        "tipo": "Entretenimiento",
-        "duracionmin": 120,
-        "horaabre": 12,
-        "horacierra": 22,
-        "link": "https://www.cinemark-peru.com/",
-        "lat": -12.17195,
-        "lng": -77.013526,
-        "detalles": "buscar cartelera según día y hora :P"
-      },
-      {
-        "id": "act-16",
-        "horario": "Variado",
-        "categoria": "cine",
-        "nombre": "CinePolis (Miraflores)",
-        "tipo": "Entretenimiento",
-        "duracionmin": 120,
-        "horaabre": 14,
-        "horacierra": 22,
-        "link": "https://www.google.com/maps/place/Cin%C3%A9polis+Larcomar/@-12.1318469,-77.0305897,67m/data=!3m1!1e3!4m12!1m5!3m4!2zMTLCsDA3JzU0LjgiUyA3N8KwMDEnNDkuMSJX!8m2!3d-12.1319!4d-77.0303!3m5!1s0x9105b7d843fa9f41:0x9b9c2447269fac39!8m2!3d-12.1318493!4d-77.0304616!16s%2Fg%2F11k4fnh_r_?hl=es&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
-        "lat": -12.1319,
-        "lng": -77.0303,
-        "detalles": "buscar cartelera según día y hora :P"
-      },
-      {
-        "id": "act-17",
-        "horario": "Noche",
-        "categoria": "paseo",
-        "nombre": "Tour del miedo Cementerio Presbítero",
-        "tipo": "Paseo",
-        "duracionmin": 90,
-        "horaabre": 18,
-        "horacierra": 21,
-        "link": "https://www.joinnus.com/events/entertainment/-tour-del-miedo-cementerio-presbitero-con-traslado-2026-73722",
-        "lat": -12.041904,
-        "lng": -77.009222,
-        "detalles": "Para recorrer"
-      },
-      {
-        "id": "act-18",
-        "horario": "Noche",
-        "categoria": "cena",
-        "nombre": "Rústica (Costa Verde)",
-        "tipo": "Gastronomía",
-        "duracionmin": 90,
-        "horaabre": 11,
-        "horacierra": 23,
-        "link": "https://maps.app.goo.gl/xNUsDZLQgxhVeRxY6",
-        "lat": -12.148906,
-        "lng": -77.024696,
-        "detalles": "Por la vista al mar"
-      },
-      {
-        "id": "act-19",
-        "horario": "Noche",
-        "categoria": "karaoke",
-        "nombre": "Karaoke minibox (boxiss Miraflores)",
-        "tipo": "Música",
-        "duracionmin": 150,
-        "horaabre": 18,
-        "horacierra": 23,
-        "link": "https://maps.app.goo.gl/R2bwWMAJTzqGgJ6A8",
-        "lat": -12.118835,
-        "lng": -77.035234,
-        "detalles": "Para los gallos"
-      },
-      {
-        "id": "act-20",
-        "horario": "Noche",
-        "categoria": "karaoke",
-        "nombre": "Karaoke minibox (boxiss Barranco)",
-        "tipo": "Música",
-        "duracionmin": 150,
-        "horaabre": 18,
-        "horacierra": 23,
-        "link": "https://maps.app.goo.gl/6icyB2qDSbvPmagL9",
-        "lat": -12.150629,
-        "lng": -77.020339,
-        "detalles": "Para los gallos"
-      },
-      {
-        "id": "act-21",
-        "horario": "Noche",
-        "categoria": "karaoke",
-        "nombre": "Karaoke sala (Sopranos Surco)",
-        "tipo": "Música",
-        "duracionmin": 150,
-        "horaabre": 18,
-        "horacierra": 23,
-        "link": "https://maps.app.goo.gl/w1KCGf3RPKAo8EDV9",
-        "lat": -12.121547,
-        "lng": -76.99805,
-        "detalles": "Para los gallos"
-      },
-      {
-        "id": "act-22",
-        "horario": "Noche",
-        "categoria": "karaoke",
-        "nombre": "Karaoke sala (Sopranos - San Borja)",
-        "tipo": "Música",
-        "duracionmin": 150,
-        "horaabre": 18,
-        "horacierra": 23,
-        "link": "https://maps.app.goo.gl/2whHJuzLbQ6b2VJg7",
-        "lat": -12.100677,
-        "lng": -77.001427,
-        "detalles": "Para los gallos"
-      },
-      {
-        "id": "act-23",
-        "horario": "Noche",
-        "categoria": "karaoke",
-        "nombre": "Karaoke sala (Stragos - San Borja)",
-        "tipo": "Música",
-        "duracionmin": 150,
-        "horaabre": 18,
-        "horacierra": 23,
-        "link": "https://maps.app.goo.gl/BpYff9SzzebPQLgx6",
-        "lat": -12.091003,
-        "lng": -77.005192,
-        "detalles": "Para los gallos"
-      },
-      {
-        "id": "act-24",
-        "horario": "Noche",
-        "categoria": "karaoke",
-        "nombre": "Karaoke sala (Milenium - SJM)",
-        "tipo": "Música",
-        "duracionmin": 150,
-        "horaabre": 18,
-        "horacierra": 23,
-        "link": "https://maps.app.goo.gl/J3vyJiw6KPR2rWRk6",
-        "lat": -12.160534,
-        "lng": -76.973395,
-        "detalles": "Para los gallos"
-      }
-    ];
+  {
+    "id": "act-1",
+    "horario": "Mañana",
+    "categoria": "desayuno",
+    "nombre": "Desayuno / Café en Barranco",
+    "tipo": "Gastronomía",
+    "duracionmin": 60,
+    "horaabre": 8,
+    "horacierra": 13,
+    "link": "https://maps.app.goo.gl/EcdJNc3xSVYN5rVg6",
+    "lat": -12.149961,
+    "lng": -77.021691,
+    "detalles": "Improvisar"
+  },
+  {
+    "id": "act-2",
+    "horario": "Mañana",
+    "categoria": "desayuno",
+    "nombre": "Desayuno / Centro de Lima",
+    "tipo": "Gastronomía",
+    "duracionmin": 60,
+    "horaabre": 8,
+    "horacierra": 13,
+    "link": "https://maps.app.goo.gl/i16czmux5JpLTX336",
+    "lat": -12.046849,
+    "lng": -77.03191,
+    "detalles": "Improvisar"
+  },
+  {
+    "id": "act-3",
+    "horario": "Variado",
+    "categoria": "desayuno",
+    "nombre": "La Posada Del Mirador",
+    "tipo": "Gastronomía",
+    "duracionmin": 90,
+    "horaabre": 8,
+    "horacierra": 12,
+    "link": "https://maps.app.goo.gl/K7BAYySQzsxVLENDA",
+    "lat": -12.149567,
+    "lng": -77.023396,
+    "detalles": "Vista al mar"
+  },
+  {
+    "id": "act-4",
+    "horario": "Variado",
+    "categoria": "almuerzo",
+    "nombre": "Restaurante Javier (Barranco)",
+    "tipo": "Gastronomía",
+    "duracionmin": 90,
+    "horaabre": 11,
+    "horacierra": 22,
+    "link": "https://maps.app.goo.gl/wi4MVGbhsWSZURgH6",
+    "lat": -12.149831,
+    "lng": -77.023303,
+    "detalles": "Vista al mar, aunque depende del sitio creo jj"
+  },
+  {
+    "id": "act-5",
+    "horario": "Variado",
+    "categoria": "almuerzo/cena",
+    "nombre": "Restaurante Comida Coreana NODAJI",
+    "tipo": "Gastronomía",
+    "duracionmin": 90,
+    "horaabre": 12,
+    "horacierra": 20,
+    "link": "https://maps.app.goo.gl/nxpeKaM2KLJFm7ZE8",
+    "lat": -12.102718,
+    "lng": -77.001182,
+    "detalles": "Por ir"
+  },
+  {
+    "id": "act-6",
+    "horario": "Variado",
+    "categoria": "paseo",
+    "nombre": "Circuito Mágico del Agua",
+    "tipo": "Paseo",
+    "duracionmin": 90,
+    "horaabre": 15,
+    "horacierra": 22,
+    "link": "https://maps.app.goo.gl/mfNCLtRSisJGiWWm9",
+    "lat": -12.07053,
+    "lng": -77.033091,
+    "detalles": "Tarde o noche"
+  },
+  {
+    "id": "act-7",
+    "horario": "Variado",
+    "categoria": "paseo",
+    "nombre": "Paseo por Barranco",
+    "tipo": "Paseo",
+    "duracionmin": 90,
+    "horaabre": 8,
+    "horacierra": 22,
+    "link": "https://maps.app.goo.gl/EcdJNc3xSVYN5rVg6",
+    "lat": -12.149397,
+    "lng": -77.021157,
+    "detalles": "Improvisar"
+  },
+  {
+    "id": "act-8",
+    "horario": "Variado",
+    "categoria": "paseo",
+    "nombre": "Paseo por el centro de Lima",
+    "tipo": "Paseo",
+    "duracionmin": 90,
+    "horaabre": 8,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/i16czmux5JpLTX336",
+    "lat": -12.045999,
+    "lng": -77.03058,
+    "detalles": "Improvisar"
+  },
+  {
+    "id": "act-9",
+    "horario": "Variado",
+    "categoria": "paseo",
+    "nombre": "Caminata Malecón de Miraflores",
+    "tipo": "Paseo",
+    "duracionmin": 90,
+    "horaabre": 8,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/7b3ffmy5k6sPwDeE7",
+    "lat": -12.127638,
+    "lng": -77.035593,
+    "detalles": "Improvisar"
+  },
+  {
+    "id": "act-10",
+    "horario": "Variado",
+    "categoria": "café",
+    "nombre": "La Caffetteria di Lonato",
+    "tipo": "Gastronomía",
+    "duracionmin": 150,
+    "horaabre": 7,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/GJV7sjsxYG79MvNq6",
+    "lat": -12.115908,
+    "lng": -77.041589,
+    "detalles": "Temática f1"
+  },
+  {
+    "id": "act-11",
+    "horario": "Variado",
+    "categoria": "café",
+    "nombre": "PODIUM racing café",
+    "tipo": "Entretenimiento",
+    "duracionmin": 150,
+    "horaabre": 11,
+    "horacierra": 20,
+    "link": "https://maps.app.goo.gl/Db6hwcdXX73PZyrQ7",
+    "lat": -12.088343,
+    "lng": -77.031772,
+    "detalles": "simuladores, parece que tambipen es café"
+  },
+  {
+    "id": "act-12",
+    "horario": "Variado",
+    "categoria": "juegos de mesa",
+    "nombre": "Ludic (Miraflores)",
+    "tipo": "Entretenimiento",
+    "duracionmin": 90,
+    "horaabre": 8,
+    "horacierra": 23,
+    "link": "https://www.instagram.com/ludiccoffeebar/",
+    "lat": -12.121128,
+    "lng": -77.033017,
+    "detalles": "Para probar juegos de mesa"
+  },
+  {
+    "id": "act-13",
+    "horario": "Variado",
+    "categoria": "cine",
+    "nombre": "Cineplanet (Mall del Sur)",
+    "tipo": "Entretenimiento",
+    "duracionmin": 120,
+    "horaabre": 14,
+    "horacierra": 23,
+    "link": "https://www.cineplanet.com.pe/cinemas/cp-mall-del-sur",
+    "lat": -12.15591,
+    "lng": -76.981612,
+    "detalles": "buscar cartelera según día y hora :P"
+  },
+  {
+    "id": "act-14",
+    "horario": "Variado",
+    "categoria": "cine",
+    "nombre": "Cineplanet (Primavera)",
+    "tipo": "Entretenimiento",
+    "duracionmin": 120,
+    "horaabre": 14,
+    "horacierra": 23,
+    "link": "https://www.cineplanet.com.pe/cinemas/cp-primavera",
+    "lat": -12.111444,
+    "lng": -77.002025,
+    "detalles": "buscar cartelera según día y hora :P"
+  },
+  {
+    "id": "act-15",
+    "horario": "Variado",
+    "categoria": "cine",
+    "nombre": "CineMark (Plaza Lima Sur)",
+    "tipo": "Entretenimiento",
+    "duracionmin": 120,
+    "horaabre": 12,
+    "horacierra": 22,
+    "link": "https://www.cinemark-peru.com/",
+    "lat": -12.17195,
+    "lng": -77.013526,
+    "detalles": "buscar cartelera según día y hora :P"
+  },
+  {
+    "id": "act-16",
+    "horario": "Variado",
+    "categoria": "cine",
+    "nombre": "CinePolis (Miraflores)",
+    "tipo": "Entretenimiento",
+    "duracionmin": 120,
+    "horaabre": 14,
+    "horacierra": 22,
+    "link": "https://www.google.com/maps/place/Cin%C3%A9polis+Larcomar/@-12.1318469,-77.0305897,67m/data=!3m1!1e3!4m12!1m5!3m4!2zMTLCsDA3JzU0LjgiUyA3N8KwMDEnNDkuMSJX!8m2!3d-12.1319!4d-77.0303!3m5!1s0x9105b7d843fa9f41:0x9b9c2447269fac39!8m2!3d-12.1318493!4d-77.0304616!16s%2Fg%2F11k4fnh_r_?hl=es&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+    "lat": -12.1319,
+    "lng": -77.0303,
+    "detalles": "buscar cartelera según día y hora :P"
+  },
+  {
+    "id": "act-17",
+    "horario": "Noche",
+    "categoria": "paseo",
+    "nombre": "Tour del miedo Cementerio Presbítero",
+    "tipo": "Paseo",
+    "duracionmin": 90,
+    "horaabre": 18,
+    "horacierra": 21,
+    "link": "https://www.joinnus.com/events/entertainment/-tour-del-miedo-cementerio-presbitero-con-traslado-2026-73722",
+    "lat": -12.041904,
+    "lng": -77.009222,
+    "detalles": "Para recorrer"
+  },
+  {
+    "id": "act-18",
+    "horario": "Noche",
+    "categoria": "cena",
+    "nombre": "Rústica (Costa Verde)",
+    "tipo": "Gastronomía",
+    "duracionmin": 90,
+    "horaabre": 11,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/xNUsDZLQgxhVeRxY6",
+    "lat": -12.148906,
+    "lng": -77.024696,
+    "detalles": "Por la vista al mar"
+  },
+  {
+    "id": "act-19",
+    "horario": "Noche",
+    "categoria": "karaoke",
+    "nombre": "Karaoke minibox (boxiss Miraflores)",
+    "tipo": "Música",
+    "duracionmin": 150,
+    "horaabre": 18,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/R2bwWMAJTzqGgJ6A8",
+    "lat": -12.118835,
+    "lng": -77.035234,
+    "detalles": "Para los gallos"
+  },
+  {
+    "id": "act-20",
+    "horario": "Noche",
+    "categoria": "karaoke",
+    "nombre": "Karaoke minibox (boxiss Barranco)",
+    "tipo": "Música",
+    "duracionmin": 150,
+    "horaabre": 18,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/6icyB2qDSbvPmagL9",
+    "lat": -12.150629,
+    "lng": -77.020339,
+    "detalles": "Para los gallos"
+  },
+  {
+    "id": "act-21",
+    "horario": "Noche",
+    "categoria": "karaoke",
+    "nombre": "Karaoke sala (Sopranos Surco)",
+    "tipo": "Música",
+    "duracionmin": 150,
+    "horaabre": 18,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/w1KCGf3RPKAo8EDV9",
+    "lat": -12.121547,
+    "lng": -76.99805,
+    "detalles": "Para los gallos"
+  },
+  {
+    "id": "act-22",
+    "horario": "Noche",
+    "categoria": "karaoke",
+    "nombre": "Karaoke sala (Sopranos - San Borja)",
+    "tipo": "Música",
+    "duracionmin": 150,
+    "horaabre": 18,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/2whHJuzLbQ6b2VJg7",
+    "lat": -12.100677,
+    "lng": -77.001427,
+    "detalles": "Para los gallos"
+  },
+  {
+    "id": "act-23",
+    "horario": "Noche",
+    "categoria": "karaoke",
+    "nombre": "Karaoke sala (Stragos - San Borja)",
+    "tipo": "Música",
+    "duracionmin": 150,
+    "horaabre": 18,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/BpYff9SzzebPQLgx6",
+    "lat": -12.091003,
+    "lng": -77.005192,
+    "detalles": "Para los gallos"
+  },
+  {
+    "id": "act-24",
+    "horario": "Noche",
+    "categoria": "karaoke",
+    "nombre": "Karaoke sala (Milenium - SJM)",
+    "tipo": "Música",
+    "duracionmin": 150,
+    "horaabre": 18,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/J3vyJiw6KPR2rWRk6",
+    "lat": -12.160534,
+    "lng": -76.973395,
+    "detalles": "Para los gallos"
+  }
+];
 
     let customActivities = JSON.parse(localStorage.getItem("rec_custom_activities") || "[]");
     function getAllActivities() {
@@ -1201,8 +1194,27 @@
     // --- EXPORTAR IMAGEN / PDF CON ITINERARIO + MAPA ---
     async function captureMapDataUrl() {
       const mapEl = document.getElementById("map");
+      const wasMobileSchedule = window.innerWidth <= 900 && document.body.classList.contains("mobile-view-schedule");
+
+      if (wasMobileSchedule) {
+        document.body.classList.remove("mobile-view-schedule");
+        document.body.classList.add("mobile-view-map");
+      }
+
       map.invalidateSize();
-      await new Promise(r => setTimeout(r, 150));
+      const allActs = getAllActivities();
+      const dayItems = (schedules[currentDate] || []).sort((a, b) => a.startMins - b.startMins);
+      const orderedActs = dayItems
+        .map(item => allActs.find(a => a.id === item.activityId))
+        .filter(a => a && a.lat && a.lng);
+      if (orderedActs.length > 0) {
+        const bounds = orderedActs.map(a => [a.lat, a.lng]);
+        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15, animate: false });
+      }
+
+      await new Promise(r => setTimeout(r, 450));
+
+      let dataUrl = "";
       try {
         const canvas = await html2canvas(mapEl, {
           useCORS: true,
@@ -1210,10 +1222,18 @@
           logging: false,
           scale: 1.5
         });
-        return canvas.toDataURL("image/png");
+        dataUrl = canvas.toDataURL("image/png");
       } catch (err) {
-        return "";
+        dataUrl = "";
       }
+
+      if (wasMobileSchedule) {
+        document.body.classList.remove("mobile-view-map");
+        document.body.classList.add("mobile-view-schedule");
+        map.invalidateSize();
+      }
+
+      return dataUrl;
     }
 
     async function prepareExportStage() {
