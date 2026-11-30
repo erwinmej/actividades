@@ -39,27 +39,28 @@
     header {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      padding: 10px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
-    .header-left, .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    h1 { font-size: 1.1rem; font-weight: 700; }
-    input[type="date"], button {
-      padding: 7px 12px;
+    .header-left, .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    h1 { font-size: 1.08rem; font-weight: 700; }
+    input[type="date"], button, select, input[type="text"], input[type="number"] {
+      padding: 7px 11px;
       border-radius: 6px;
       border: 1px solid var(--border);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       background: #fff;
-      cursor: pointer;
+      color: var(--text);
     }
+    button { cursor: pointer; }
     button.primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
-    button:hover { opacity: 0.9; }
+    button:hover { opacity: 0.92; }
 
-    /* Pestañas para celular (ocultas en escritorio) */
+    /* Pestañas para celular */
     .mobile-tabs {
       display: none;
       background: var(--panel);
@@ -87,7 +88,7 @@
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 280px 360px 1fr;
+      grid-template-columns: 310px 360px 1fr;
       overflow: hidden;
     }
 
@@ -99,31 +100,65 @@
       overflow: hidden;
     }
     .panel-header {
-      padding: 12px 15px;
+      padding: 10px 14px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       border-bottom: 1px solid var(--border);
       background: #f8fafc;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
-    /* Tarjetas de actividades (Piezas) */
-    .activity-card {
+    /* Filtros de catálogo */
+    .catalog-filters {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
       background: #fff;
+      display: flex;
+      gap: 6px;
+    }
+    .catalog-filters select, .catalog-filters input {
+      flex: 1;
+      padding: 5px 8px;
+      font-size: 0.82rem;
+    }
+
+    /* Tarjetas de actividades (Colores según "horario") */
+    .activity-card {
       border: 1px solid var(--border);
-      border-left: 5px solid var(--primary);
+      border-left-width: 5px;
       border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
+      padding: 9px 11px;
+      margin-bottom: 9px;
       cursor: grab;
       box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-      transition: transform 0.1s ease;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
     .activity-card:active { cursor: grabbing; transform: scale(0.98); }
-    .activity-title { font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; }
-    .activity-meta { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .activity-card.selected-mobile { outline: 2px solid var(--primary); }
+
+    /* Colores de fondo por campo "horario" */
+    .horario-manana { background-color: #fef3c7; border-color: #fcd34d; border-left-color: #d97706; }
+    .horario-variado { background-color: #e0f2fe; border-color: #bae6fd; border-left-color: #0284c7; }
+    .horario-noche { background-color: #ede9fe; border-color: #ddd6fe; border-left-color: #7c3aed; }
+
+    .activity-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
+    .activity-title {{ font-weight: 700; font-size: 0.9rem; line-height: 1.25; }}
+    .badge-horario {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.78);
+      color: #1e293b;
+      white-space: nowrap;
+    }
+    .activity-sub { font-size: 0.76rem; color: #334155; margin-bottom: 4px; text-transform: capitalize; }
+    .activity-meta { font-size: 0.76rem; color: #475569; display: flex; justify-content: space-between; align-items: center; }
+    .activity-link { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .activity-link:hover { text-decoration: underline; }
 
     /* Línea de tiempo (Tablero) */
     .timeline-slot {
@@ -150,26 +185,25 @@
 
     /* Bloque encajado */
     .scheduled-block {
-      background: var(--primary-light);
-      border: 1px solid var(--primary);
-      border-left: 5px solid var(--primary);
+      border: 1px solid #94a3b8;
+      border-left-width: 5px;
       border-radius: 6px;
       padding: 6px 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      box-shadow: 0 2px 4px rgba(37, 99, 235, 0.12);
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08);
     }
-    .scheduled-block strong { display: block; font-size: 0.88rem; }
-    .scheduled-block span { font-size: 0.75rem; color: #1e40af; }
+    .scheduled-block strong { display: block; font-size: 0.87rem; }
+    .scheduled-block span { font-size: 0.75rem; color: #334155; }
     .remove-btn {
       background: transparent;
       border: none;
       color: var(--danger);
       font-weight: bold;
       padding: 0 4px;
-      font-size: 1rem;
+      font-size: 1.05rem;
       cursor: pointer;
     }
 
@@ -181,13 +215,13 @@
       bottom: 20px;
       left: 20px;
       z-index: 1000;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       padding: 12px 16px;
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.15);
       border: 1px solid var(--border);
       font-size: 0.85rem;
-      max-width: 320px;
+      max-width: 340px;
     }
     .toast {
       position: fixed;
@@ -198,11 +232,10 @@
       padding: 10px 16px;
       border-radius: 8px;
       font-size: 0.85rem;
-      z-index: 2000;
+      z-index: 3000;
       display: none;
     }
     .custom-marker {
-      background: var(--primary);
       color: #fff;
       border: 2px solid #fff;
       border-radius: 50%;
@@ -213,7 +246,85 @@
       justify-content: center;
       font-weight: bold;
       font-size: 0.85rem;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+    }
+
+    /* Modal para nueva actividad con buscador y mapa */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 2500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.25);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.8rem; font-weight: 600; color: #334155; }
+    .search-box { display: flex; gap: 6px; }
+    .search-box input { flex: 1; }
+    .search-results {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      max-height: 130px;
+      overflow-y: auto;
+      display: none;
+      background: #f8fafc;
+    }
+    .search-result-item {
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .search-result-item:hover { background: var(--primary-light); }
+    #pickerMap {
+      width: 100%;
+      height: 230px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .coords-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     /* Vista móvil con 2 pestañas */
@@ -229,7 +340,7 @@
         border-right: none;
         border-bottom: 1px solid var(--border);
       }
-      .panel-catalog { height: 210px; flex-shrink: 0; }
+      .panel-catalog { height: 230px; flex-shrink: 0; }
       .panel-timeline { flex: 1; min-height: 240px; }
       .map-container {
         flex: 1;
@@ -237,6 +348,7 @@
         min-height: 360px;
       }
       #map { flex: 1; width: 100%; height: 100%; }
+      .form-grid { grid-template-columns: 1fr; }
 
       body.mobile-view-schedule .map-container { display: none; }
       body.mobile-view-map .panel-catalog,
@@ -252,10 +364,8 @@
       <input type="date" id="datePicker" />
     </div>
     <div class="header-right">
+      <button class="primary" onclick="openAddModal()">+ Nueva actividad</button>
       <button onclick="clearDay()">Limpiar día</button>
-      <button onclick="exportJSON()">Exportar JSON</button>
-      <button class="primary" onclick="document.getElementById('importFile').click()">Importar JSON</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
     </div>
   </header>
 
@@ -274,7 +384,16 @@
     <!-- 1. Catálogo de Piezas -->
     <section class="panel panel-catalog">
       <div class="panel-header">
-        <span>1. Actividades (Arrastra)</span>
+        <span>1. Actividades (<span id="actCount">0</span>)</span>
+      </div>
+      <div class="catalog-filters">
+        <select id="filterHorario" onchange="renderCatalog()">
+          <option value="">Todos los horarios</option>
+          <option value="Mañana">Mañana</option>
+          <option value="Variado">Variado</option>
+          <option value="Noche">Noche</option>
+        </select>
+        <input type="text" id="filterSearch" placeholder="Buscar..." oninput="renderCatalog()" />
       </div>
       <div class="panel-body" id="catalogList"></div>
     </section>
@@ -293,96 +412,596 @@
       <div id="map"></div>
       <div class="route-summary" id="routeSummary">
         <strong>Resumen de Ruta:</strong><br/>
-        Arrastra al menos 2 actividades al horario para trazar el recorrido.
+        Arrastra o toca al menos 2 actividades en el horario para trazar el recorrido.
       </div>
     </section>
   </main>
 
+  <!-- Modal Agregar Nueva Actividad -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>➕ Agregar Nueva Actividad</span>
+        <button type="button" onclick="closeAddModal()" style="border:none; font-size:1.2rem; background:transparent;">&times;</button>
+      </div>
+      <form id="addActivityForm" onsubmit="saveNewActivity(event)">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="f_nombre">Nombre *</label>
+              <input type="text" id="f_nombre" required placeholder="Ej: Café en Barranco" />
+            </div>
+            <div class="form-group">
+              <label for="f_horario">Horario (define el color) *</label>
+              <select id="f_horario" required>
+                <option value="Mañana">Mañana</option>
+                <option value="Variado" selected>Variado</option>
+                <option value="Noche">Noche</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="f_categoria">Categoría *</label>
+              <input type="text" id="f_categoria" list="categoriasList" required placeholder="Ej: café, paseo, karaoke, cine" />
+              <datalist id="categoriasList">
+                <option value="desayuno"></option>
+                <option value="almuerzo"></option>
+                <option value="almuerzo/cena"></option>
+                <option value="cena"></option>
+                <option value="café"></option>
+                <option value="paseo"></option>
+                <option value="juegos de mesa"></option>
+                <option value="cine"></option>
+                <option value="karaoke"></option>
+              </datalist>
+            </div>
+            <div class="form-group">
+              <label for="f_tipo">Tipo *</label>
+              <select id="f_tipo" required>
+                <option value="Gastronomía">Gastronomía</option>
+                <option value="Paseo">Paseo</option>
+                <option value="Entretenimiento">Entretenimiento</option>
+                <option value="Música">Música</option>
+                <option value="Cultura">Cultura</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="f_duracionmin">Duración (minutos) *</label>
+              <select id="f_duracionmin" required>
+                <option value="30">30 min</option>
+                <option value="60">60 min (1 h)</option>
+                <option value="90" selected>90 min (1.5 h)</option>
+                <option value="120">120 min (2 h)</option>
+                <option value="150">150 min (2.5 h)</option>
+                <option value="180">180 min (3 h)</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <label for="f_horaabre">Hora abre *</label>
+                <input type="number" id="f_horaabre" min="0" max="23" value="8" required style="width:100%;" />
+              </div>
+              <div>
+                <label for="f_horacierra">Hora cierra *</label>
+                <input type="number" id="f_horacierra" min="0" max="23" value="22" required style="width:100%;" />
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label>Buscar lugar en el mapa (o haz clic directo en el mapa)</label>
+              <div class="search-box">
+                <input type="text" id="mapSearchInput" placeholder="Ej: Larcomar Miraflores, Parque de la Reserva, Barranco..." onkeydown="if(event.key==='Enter'){event.preventDefault(); searchPlace();}" />
+                <button type="button" class="primary" onclick="searchPlace()">Buscar</button>
+              </div>
+              <div class="search-results" id="searchResults"></div>
+            </div>
+
+            <div class="form-group full">
+              <div id="pickerMap"></div>
+              <div class="coords-bar">
+                <span id="pickedCoordsText">Haz clic en el mapa o busca un lugar para fijar ubicación.</span>
+                <span>Lat: <b id="lblLat">-12.1250</b> | Lng: <b id="lblLng">-77.0280</b></span>
+              </div>
+              <input type="hidden" id="f_lat" value="-12.1250" />
+              <input type="hidden" id="f_lng" value="-77.0280" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" onclick="closeAddModal()">Cancelar</button>
+          <button type="submit" class="primary">Guardar actividad</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const ACTIVITIES = [
-      {
-        id: "act-1",
-        name: "Desayuno / Café en Barranco",
-        category: "Gastronomía",
-        durationMins: 60,
-        openHour: 8,
-        closeHour: 13,
-        lat: -12.1491,
-        lng: -77.0219,
-        color: "#f59e0b"
-      },
-      {
-        id: "act-2",
-        name: "Caminata Malecón de Miraflores",
-        category: "Aire libre",
-        durationMins: 90,
-        openHour: 8,
-        closeHour: 21,
-        lat: -12.1264,
-        lng: -77.0366,
-        color: "#10b981"
-      },
-      {
-        id: "act-3",
-        name: "Almuerzo Marino (Chorrillos)",
-        category: "Gastronomía",
-        durationMins: 90,
-        openHour: 12,
-        closeHour: 17,
-        lat: -12.1647,
-        lng: -77.0268,
-        color: "#ef4444"
-      },
-      {
-        id: "act-4",
-        name: "Tarde de Juegos / Bolos / Cine",
-        category: "Entretenimiento",
-        durationMins: 120,
-        openHour: 11,
-        closeHour: 22,
-        lat: -12.1319,
-        lng: -77.0303,
-        color: "#8b5cf6"
-      },
-      {
-        id: "act-5",
-        name: "Circuito Mágico del Agua",
-        category: "Paseo nocturno",
-        durationMins: 90,
-        openHour: 15,
-        closeHour: 22,
-        lat: -12.0706,
-        lng: -77.0338,
-        color: "#06b6d4"
-      },
-      {
-        id: "act-6",
-        name: "Noche de Karaoke & Piqueos",
-        category: "Música",
-        durationMins: 150,
-        openHour: 18,
-        closeHour: 23,
-        lat: -12.1215,
-        lng: -77.0292,
-        color: "#ec4899"
-      }
-    ];
+    // --- CATÁLOGO BASE IMPORTADO DESDE TU EXCEL ---
+    const BASE_ACTIVITIES = [
+  {
+    "id": "act-1",
+    "horario": "Mañana",
+    "categoria": "desayuno",
+    "nombre": "Desayuno / Café en Barranco",
+    "tipo": "Gastronomía",
+    "duracionmin": 60,
+    "horaabre": 8,
+    "horacierra": 13,
+    "link": "https://maps.app.goo.gl/EcdJNc3xSVYN5rVg6",
+    "lat": -12.149961,
+    "lng": -77.021691,
+    "detalles": "Improvisar"
+  },
+  {
+    "id": "act-2",
+    "horario": "Mañana",
+    "categoria": "desayuno",
+    "nombre": "Desayuno / Centro de Lima",
+    "tipo": "Gastronomía",
+    "duracionmin": 60,
+    "horaabre": 8,
+    "horacierra": 13,
+    "link": "https://maps.app.goo.gl/i16czmux5JpLTX336",
+    "lat": -12.046849,
+    "lng": -77.03191,
+    "detalles": "Improvisar"
+  },
+  {
+    "id": "act-3",
+    "horario": "Variado",
+    "categoria": "desayuno",
+    "nombre": "La Posada Del Mirador",
+    "tipo": "Gastronomía",
+    "duracionmin": 90,
+    "horaabre": 8,
+    "horacierra": 12,
+    "link": "https://maps.app.goo.gl/K7BAYySQzsxVLENDA",
+    "lat": -12.149567,
+    "lng": -77.023396,
+    "detalles": "Vista al mar"
+  },
+  {
+    "id": "act-4",
+    "horario": "Variado",
+    "categoria": "almuerzo",
+    "nombre": "Restaurante Javier (Barranco)",
+    "tipo": "Gastronomía",
+    "duracionmin": 90,
+    "horaabre": 11,
+    "horacierra": 22,
+    "link": "https://maps.app.goo.gl/wi4MVGbhsWSZURgH6",
+    "lat": -12.149831,
+    "lng": -77.023303,
+    "detalles": "Vista al mar, aunque depende del sitio creo jj"
+  },
+  {
+    "id": "act-5",
+    "horario": "Variado",
+    "categoria": "almuerzo/cena",
+    "nombre": "Restaurante Comida Coreana NODAJI",
+    "tipo": "Gastronomía",
+    "duracionmin": 90,
+    "horaabre": 12,
+    "horacierra": 20,
+    "link": "https://maps.app.goo.gl/nxpeKaM2KLJFm7ZE8",
+    "lat": -12.102718,
+    "lng": -77.001182,
+    "detalles": "Por ir"
+  },
+  {
+    "id": "act-6",
+    "horario": "Variado",
+    "categoria": "paseo",
+    "nombre": "Circuito Mágico del Agua",
+    "tipo": "Paseo",
+    "duracionmin": 90,
+    "horaabre": 15,
+    "horacierra": 22,
+    "link": "https://maps.app.goo.gl/mfNCLtRSisJGiWWm9",
+    "lat": -12.07053,
+    "lng": -77.033091,
+    "detalles": "Tarde o noche"
+  },
+  {
+    "id": "act-7",
+    "horario": "Variado",
+    "categoria": "paseo",
+    "nombre": "Paseo por Barranco",
+    "tipo": "Paseo",
+    "duracionmin": 90,
+    "horaabre": 8,
+    "horacierra": 22,
+    "link": "https://maps.app.goo.gl/EcdJNc3xSVYN5rVg6",
+    "lat": -12.149397,
+    "lng": -77.021157,
+    "detalles": "Improvisar"
+  },
+  {
+    "id": "act-8",
+    "horario": "Variado",
+    "categoria": "paseo",
+    "nombre": "Paseo por el centro de Lima",
+    "tipo": "Paseo",
+    "duracionmin": 90,
+    "horaabre": 8,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/i16czmux5JpLTX336",
+    "lat": -12.045999,
+    "lng": -77.03058,
+    "detalles": "Improvisar"
+  },
+  {
+    "id": "act-9",
+    "horario": "Variado",
+    "categoria": "paseo",
+    "nombre": "Caminata Malecón de Miraflores",
+    "tipo": "Paseo",
+    "duracionmin": 90,
+    "horaabre": 8,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/7b3ffmy5k6sPwDeE7",
+    "lat": -12.127638,
+    "lng": -77.035593,
+    "detalles": "Improvisar"
+  },
+  {
+    "id": "act-10",
+    "horario": "Variado",
+    "categoria": "café",
+    "nombre": "La Caffetteria di Lonato",
+    "tipo": "Gastronomía",
+    "duracionmin": 150,
+    "horaabre": 7,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/GJV7sjsxYG79MvNq6",
+    "lat": -12.115908,
+    "lng": -77.041589,
+    "detalles": "Temática f1"
+  },
+  {
+    "id": "act-11",
+    "horario": "Variado",
+    "categoria": "café",
+    "nombre": "PODIUM racing café",
+    "tipo": "Entretenimiento",
+    "duracionmin": 150,
+    "horaabre": 11,
+    "horacierra": 20,
+    "link": "https://maps.app.goo.gl/Db6hwcdXX73PZyrQ7",
+    "lat": -12.088343,
+    "lng": -77.031772,
+    "detalles": "simuladores, parece que tambipen es café"
+  },
+  {
+    "id": "act-12",
+    "horario": "Variado",
+    "categoria": "juegos de mesa",
+    "nombre": "Ludic (Miraflores)",
+    "tipo": "Entretenimiento",
+    "duracionmin": 90,
+    "horaabre": 8,
+    "horacierra": 23,
+    "link": "https://www.instagram.com/ludiccoffeebar/",
+    "lat": -12.121128,
+    "lng": -77.033017,
+    "detalles": "Para probar juegos de mesa"
+  },
+  {
+    "id": "act-13",
+    "horario": "Variado",
+    "categoria": "cine",
+    "nombre": "Cineplanet (Mall del Sur)",
+    "tipo": "Entretenimiento",
+    "duracionmin": 120,
+    "horaabre": 14,
+    "horacierra": 23,
+    "link": "https://www.cineplanet.com.pe/cinemas/cp-mall-del-sur",
+    "lat": -12.15591,
+    "lng": -76.981612,
+    "detalles": "buscar cartelera según día y hora :P"
+  },
+  {
+    "id": "act-14",
+    "horario": "Variado",
+    "categoria": "cine",
+    "nombre": "Cineplanet (Primavera)",
+    "tipo": "Entretenimiento",
+    "duracionmin": 120,
+    "horaabre": 14,
+    "horacierra": 23,
+    "link": "https://www.cineplanet.com.pe/cinemas/cp-primavera",
+    "lat": -12.111444,
+    "lng": -77.002025,
+    "detalles": "buscar cartelera según día y hora :P"
+  },
+  {
+    "id": "act-15",
+    "horario": "Variado",
+    "categoria": "cine",
+    "nombre": "CineMark (Plaza Lima Sur)",
+    "tipo": "Entretenimiento",
+    "duracionmin": 120,
+    "horaabre": 12,
+    "horacierra": 22,
+    "link": "https://www.cinemark-peru.com/",
+    "lat": -12.17195,
+    "lng": -77.013526,
+    "detalles": "buscar cartelera según día y hora :P"
+  },
+  {
+    "id": "act-16",
+    "horario": "Variado",
+    "categoria": "cine",
+    "nombre": "CinePolis (Miraflores)",
+    "tipo": "Entretenimiento",
+    "duracionmin": 120,
+    "horaabre": 14,
+    "horacierra": 22,
+    "link": "https://www.google.com/maps/place/Cin%C3%A9polis+Larcomar/@-12.1318469,-77.0305897,67m/data=!3m1!1e3!4m12!1m5!3m4!2zMTLCsDA3JzU0LjgiUyA3N8KwMDEnNDkuMSJX!8m2!3d-12.1319!4d-77.0303!3m5!1s0x9105b7d843fa9f41:0x9b9c2447269fac39!8m2!3d-12.1318493!4d-77.0304616!16s%2Fg%2F11k4fnh_r_?hl=es&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+    "lat": -12.1319,
+    "lng": -77.0303,
+    "detalles": "buscar cartelera según día y hora :P"
+  },
+  {
+    "id": "act-17",
+    "horario": "Noche",
+    "categoria": "paseo",
+    "nombre": "Tour del miedo Cementerio Presbítero",
+    "tipo": "Paseo",
+    "duracionmin": 90,
+    "horaabre": 18,
+    "horacierra": 21,
+    "link": "https://www.joinnus.com/events/entertainment/-tour-del-miedo-cementerio-presbitero-con-traslado-2026-73722",
+    "lat": -12.041904,
+    "lng": -77.009222,
+    "detalles": "Para recorrer"
+  },
+  {
+    "id": "act-18",
+    "horario": "Noche",
+    "categoria": "cena",
+    "nombre": "Rústica (Costa Verde)",
+    "tipo": "Gastronomía",
+    "duracionmin": 90,
+    "horaabre": 11,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/xNUsDZLQgxhVeRxY6",
+    "lat": -12.148906,
+    "lng": -77.024696,
+    "detalles": "Por la vista al mar"
+  },
+  {
+    "id": "act-19",
+    "horario": "Noche",
+    "categoria": "karaoke",
+    "nombre": "Karaoke minibox (boxiss Miraflores)",
+    "tipo": "Música",
+    "duracionmin": 150,
+    "horaabre": 18,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/R2bwWMAJTzqGgJ6A8",
+    "lat": -12.118835,
+    "lng": -77.035234,
+    "detalles": "Para los gallos"
+  },
+  {
+    "id": "act-20",
+    "horario": "Noche",
+    "categoria": "karaoke",
+    "nombre": "Karaoke minibox (boxiss Barranco)",
+    "tipo": "Música",
+    "duracionmin": 150,
+    "horaabre": 18,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/6icyB2qDSbvPmagL9",
+    "lat": -12.150629,
+    "lng": -77.020339,
+    "detalles": "Para los gallos"
+  },
+  {
+    "id": "act-21",
+    "horario": "Noche",
+    "categoria": "karaoke",
+    "nombre": "Karaoke sala (Sopranos Surco)",
+    "tipo": "Música",
+    "duracionmin": 150,
+    "horaabre": 18,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/w1KCGf3RPKAo8EDV9",
+    "lat": -12.121547,
+    "lng": -76.99805,
+    "detalles": "Para los gallos"
+  },
+  {
+    "id": "act-22",
+    "horario": "Noche",
+    "categoria": "karaoke",
+    "nombre": "Karaoke sala (Sopranos - San Borja)",
+    "tipo": "Música",
+    "duracionmin": 150,
+    "horaabre": 18,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/2whHJuzLbQ6b2VJg7",
+    "lat": -12.100677,
+    "lng": -77.001427,
+    "detalles": "Para los gallos"
+  },
+  {
+    "id": "act-23",
+    "horario": "Noche",
+    "categoria": "karaoke",
+    "nombre": "Karaoke sala (Stragos - San Borja)",
+    "tipo": "Música",
+    "duracionmin": 150,
+    "horaabre": 18,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/BpYff9SzzebPQLgx6",
+    "lat": -12.091003,
+    "lng": -77.005192,
+    "detalles": "Para los gallos"
+  },
+  {
+    "id": "act-24",
+    "horario": "Noche",
+    "categoria": "karaoke",
+    "nombre": "Karaoke sala (Milenium - SJM)",
+    "tipo": "Música",
+    "duracionmin": 150,
+    "horaabre": 18,
+    "horacierra": 23,
+    "link": "https://maps.app.goo.gl/J3vyJiw6KPR2rWRk6",
+    "lat": -12.160534,
+    "lng": -76.973395,
+    "detalles": "Para los gallos"
+  }
+];
 
-    const START_HOUR = 8;
-    const END_HOUR = 22;
+    // Cargar actividades adicionales guardadas en el navegador
+    let customActivities = JSON.parse(localStorage.getItem("rec_custom_activities") || "[]");
+    function getAllActivities() {
+      return [...BASE_ACTIVITIES, ...customActivities];
+    }
+
+    // Configuración de jornada: 07:00 a 23:00 en intervalos de 30 minutos
+    const START_HOUR = 7;
+    const END_HOUR = 23;
     const STEP_MINS = 30;
 
     let schedules = JSON.parse(localStorage.getItem("rec_schedules") || "{}");
     let currentDate = new Date().toISOString().split("T")[0];
     let draggedActivityId = null;
+    let selectedActivityId = null;
 
-    const map = L.map("map").setView([-12.125, -77.028], 13);
+    // Estilos según el campo "horario"
+    function getHorarioStyle(horario) {
+      const h = (horario || "").toLowerCase().trim();
+      if (h === "mañana" || h === "manana") {
+        return { className: "horario-manana", markerColor: "#d97706" };
+      }
+      if (h === "noche") {
+        return { className: "horario-noche", markerColor: "#7c3aed" };
+      }
+      return { className: "horario-variado", markerColor: "#0284c7" };
+    }
+
+    // Inicializar Mapa Principal
+    const map = L.map("map").setView([-12.115, -77.022], 12);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
     let markersLayer = L.layerGroup().addTo(map);
     let routeLayer = null;
+
+    // Mapa selector dentro del modal
+    let pickerMap = null;
+    let pickerMarker = null;
+
+    function openAddModal() {
+      document.getElementById("addModal").classList.add("open");
+      if (!pickerMap) {
+        pickerMap = L.map("pickerMap").setView([-12.125, -77.028], 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(pickerMap);
+
+        pickerMarker = L.marker([-12.125, -77.028], { draggable: true }).addTo(pickerMap);
+        pickerMarker.on("dragend", () => {
+          const pos = pickerMarker.getLatLng();
+          setPickedCoords(pos.lat, pos.lng, "Ubicación ajustada manualmente");
+        });
+
+        pickerMap.on("click", e => {
+          setPickedCoords(e.latlng.lat, e.latlng.lng, "Ubicación seleccionada en el mapa");
+        });
+      }
+      setTimeout(() => pickerMap.invalidateSize(), 150);
+    }
+
+    function closeAddModal() {
+      document.getElementById("addModal").classList.remove("open");
+      document.getElementById("searchResults").style.display = "none";
+    }
+
+    function setPickedCoords(lat, lng, label) {
+      const rLat = Number(lat).toFixed(6);
+      const rLng = Number(lng).toFixed(6);
+      document.getElementById("f_lat").value = rLat;
+      document.getElementById("f_lng").value = rLng;
+      document.getElementById("lblLat").textContent = rLat;
+      document.getElementById("lblLng").textContent = rLng;
+      if (label) document.getElementById("pickedCoordsText").textContent = label;
+      if (pickerMarker && pickerMap) {
+        pickerMarker.setLatLng([lat, lng]);
+        pickerMap.setView([lat, lng], 16);
+      }
+    }
+
+    async function searchPlace() {
+      const q = document.getElementById("mapSearchInput").value.trim();
+      if (!q) return;
+      const resultsBox = document.getElementById("searchResults");
+      resultsBox.style.display = "block";
+      resultsBox.innerHTML = `<div class="search-result-item">Buscando "${q}"...</div>`;
+
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=pe&q=${encodeURIComponent(q + " Lima Peru")}`;
+        const res = await fetch(url);
+        const places = await res.json();
+
+        if (!places.length) {
+          resultsBox.innerHTML = `<div class="search-result-item">Sin resultados. Intenta con otro nombre o haz clic en el mapa.</div>`;
+          return;
+        }
+
+        resultsBox.innerHTML = "";
+        places.forEach(p => {
+          const div = document.createElement("div");
+          div.className = "search-result-item";
+          div.textContent = p.display_name;
+          div.onclick = () => {
+            setPickedCoords(p.lat, p.lon, p.display_name.split(",")[0]);
+            resultsBox.style.display = "none";
+          };
+          resultsBox.appendChild(div);
+        });
+      } catch (err) {
+        resultsBox.innerHTML = `<div class="search-result-item">Error al buscar. Selecciona directamente en el mapa.</div>`;
+      }
+    }
+
+    function saveNewActivity(e) {
+      e.preventDefault();
+      const horaabre = parseInt(document.getElementById("f_horaabre").value, 10);
+      const horacierra = parseInt(document.getElementById("f_horacierra").value, 10);
+
+      if (horacierra <= horaabre) {
+        showToast("⚠️ La hora de cierre debe ser mayor que la hora de apertura.");
+        return;
+      }
+
+      const newAct = {
+        id: "custom-" + Date.now(),
+        horario: document.getElementById("f_horario").value,
+        categoria: document.getElementById("f_categoria").value.trim(),
+        nombre: document.getElementById("f_nombre").value.trim(),
+        tipo: document.getElementById("f_tipo").value,
+        duracionmin: parseInt(document.getElementById("f_duracionmin").value, 10),
+        horaabre,
+        horacierra,
+        link: "",
+        lat: parseFloat(document.getElementById("f_lat").value),
+        lng: parseFloat(document.getElementById("f_lng").value),
+        detalles: "Agregada desde la app"
+      };
+
+      customActivities.push(newAct);
+      localStorage.setItem("rec_custom_activities", JSON.stringify(customActivities));
+      document.getElementById("addActivityForm").reset();
+      closeAddModal();
+      renderCatalog();
+      showToast(`✅ "${newAct.nombre}" agregada al catálogo.`);
+    }
 
     function switchMobileTab(tab) {
       const btnSchedule = document.getElementById("tabSchedule");
@@ -417,20 +1036,45 @@
 
     function renderCatalog() {
       const container = document.getElementById("catalogList");
+      const filterH = document.getElementById("filterHorario").value;
+      const filterQ = document.getElementById("filterSearch").value.toLowerCase().trim();
+
+      const filtered = getAllActivities().filter(act => {
+        const matchH = !filterH || act.horario.toLowerCase() === filterH.toLowerCase();
+        const matchQ = !filterQ ||
+          act.nombre.toLowerCase().includes(filterQ) ||
+          act.categoria.toLowerCase().includes(filterQ) ||
+          act.tipo.toLowerCase().includes(filterQ);
+        return matchH && matchQ;
+      });
+
+      document.getElementById("actCount").textContent = filtered.length;
       container.innerHTML = "";
-      ACTIVITIES.forEach(act => {
+
+      filtered.forEach(act => {
+        const st = getHorarioStyle(act.horario);
         const card = document.createElement("div");
-        card.className = "activity-card";
-        card.style.borderLeftColor = act.color;
+        card.className = `activity-card ${st.className} ${selectedActivityId === act.id ? "selected-mobile" : ""}`;
         card.draggable = true;
         card.innerHTML = `
-          <div class="activity-title">${act.name}</div>
+          <div class="activity-top">
+            <div class="activity-title">${act.nombre}</div>
+            <span class="badge-horario">${act.horario}</span>
+          </div>
+          <div class="activity-sub">${act.categoria} · ${act.tipo}</div>
           <div class="activity-meta">
-            <span>⏱ ${act.durationMins} min</span>
-            <span>🕒 ${act.openHour}:00 - ${act.closeHour}:00</span>
+            <span>⏱ ${act.duracionmin} min · 🕒 ${act.horaabre}:00-${act.horacierra}:00</span>
+            ${act.link ? `<a href="${act.link}" target="_blank" rel="noopener" class="activity-link" onclick="event.stopPropagation()">Ver ↗</a>` : ""}
           </div>
         `;
         card.addEventListener("dragstart", () => { draggedActivityId = act.id; });
+        card.addEventListener("click", () => {
+          selectedActivityId = (selectedActivityId === act.id) ? null : act.id;
+          renderCatalog();
+          if (selectedActivityId) {
+            showToast(`Seleccionado: "${act.nombre}". Toca una hora en el horario.`);
+          }
+        });
         container.appendChild(card);
       });
     }
@@ -440,6 +1084,7 @@
       container.innerHTML = "";
       document.getElementById("dayLabel").textContent = currentDate;
 
+      const allActs = getAllActivities();
       const dayItems = (schedules[currentDate] || []).sort((a, b) => a.startMins - b.startMins);
 
       for (let m = START_HOUR * 60; m <= END_HOUR * 60; m += STEP_MINS) {
@@ -456,19 +1101,19 @@
 
         const item = dayItems.find(i => i.startMins === m);
         if (item) {
-          const act = ACTIVITIES.find(a => a.id === item.activityId);
+          const act = allActs.find(a => a.id === item.activityId);
           if (act) {
-            const slotsCount = act.durationMins / STEP_MINS;
+            const st = getHorarioStyle(act.horario);
+            const slotsCount = act.duracionmin / STEP_MINS;
             const block = document.createElement("div");
-            block.className = "scheduled-block";
-            block.style.borderLeftColor = act.color;
+            block.className = `scheduled-block ${st.className}`;
             block.style.minHeight = `${slotsCount * 34}px`;
             block.innerHTML = `
               <div>
-                <strong>${act.name}</strong>
-                <span>${minsToTime(item.startMins)} – ${minsToTime(item.startMins + act.durationMins)} (${act.durationMins} min)</span>
+                <strong>${act.nombre}</strong>
+                <span>${minsToTime(item.startMins)} – ${minsToTime(item.startMins + act.duracionmin)} (${act.duracionmin} min · ${act.categoria})</span>
               </div>
-              <button class="remove-btn" title="Quitar" onclick="removeScheduled('${item.instanceId}')">&times;</button>
+              <button class="remove-btn" title="Quitar" onclick="event.stopPropagation(); removeScheduled('${item.instanceId}')">&times;</button>
             `;
             content.appendChild(block);
           }
@@ -487,6 +1132,13 @@
             draggedActivityId = null;
           }
         });
+        slot.addEventListener("click", () => {
+          if (selectedActivityId) {
+            tryPlaceActivity(selectedActivityId, m);
+            selectedActivityId = null;
+            renderCatalog();
+          }
+        });
 
         slot.appendChild(timeLabel);
         slot.appendChild(content);
@@ -497,22 +1149,24 @@
     }
 
     function tryPlaceActivity(activityId, startMins) {
-      const act = ACTIVITIES.find(a => a.id === activityId);
+      const allActs = getAllActivities();
+      const act = allActs.find(a => a.id === activityId);
       if (!act) return;
 
-      const endMins = startMins + act.durationMins;
-      const openMins = act.openHour * 60;
-      const closeMins = act.closeHour * 60;
+      const endMins = startMins + act.duracionmin;
+      const openMins = act.horaabre * 60;
+      const closeMins = act.horacierra * 60;
 
       if (startMins < openMins || endMins > closeMins) {
-        showToast(`⚠️ "${act.name}" solo disponible de ${act.openHour}:00 a ${act.closeHour}:00.`);
+        showToast(`⚠️ "${act.nombre}" disponible de ${act.horaabre}:00 a ${act.horacierra}:00.`);
         return;
       }
 
       const dayItems = schedules[currentDate] || [];
       const hasOverlap = dayItems.some(existing => {
-        const exAct = ACTIVITIES.find(a => a.id === existing.activityId);
-        const exEnd = existing.startMins + exAct.durationMins;
+        const exAct = allActs.find(a => a.id === existing.activityId);
+        if (!exAct) return false;
+        const exEnd = existing.startMins + exAct.duracionmin;
         return startMins < exEnd && endMins > existing.startMins;
       });
 
@@ -555,32 +1209,34 @@
         routeLayer = null;
       }
 
+      const allActs = getAllActivities();
       const orderedActs = dayItems
         .sort((a, b) => a.startMins - b.startMins)
         .map(item => ({
-          ...ACTIVITIES.find(a => a.id === item.activityId),
+          ...allActs.find(a => a.id === item.activityId),
           startMins: item.startMins
         }))
-        .filter(Boolean);
+        .filter(a => a && a.lat && a.lng);
 
       const summaryEl = document.getElementById("routeSummary");
 
       if (orderedActs.length === 0) {
-        summaryEl.innerHTML = "<strong>Resumen de Ruta:</strong><br/>Arrastra actividades al horario para ver el mapa.";
+        summaryEl.innerHTML = "<strong>Resumen de Ruta:</strong><br/>Arrastra o toca actividades en el horario para ver el mapa.";
         return;
       }
 
       const bounds = [];
       orderedActs.forEach((act, idx) => {
+        const st = getHorarioStyle(act.horario);
         const icon = L.divIcon({
           className: "",
-          html: `<div class="custom-marker" style="background:${act.color}">${idx + 1}</div>`,
+          html: `<div class="custom-marker" style="background:${st.markerColor}">${idx + 1}</div>`,
           iconSize: [28, 28],
           iconAnchor: [14, 14]
         });
 
         L.marker([act.lat, act.lng], { icon })
-          .bindPopup(`<b>${idx + 1}. ${act.name}</b><br/>Inicio: ${minsToTime(act.startMins)}`)
+          .bindPopup(`<b>${idx + 1}. ${act.nombre}</b><br/>${minsToTime(act.startMins)} – ${minsToTime(act.startMins + act.duracionmin)}<br/><small>${act.categoria} · ${act.horario}</small>`)
           .addTo(markersLayer);
 
         bounds.push([act.lat, act.lng]);
@@ -589,7 +1245,7 @@
       map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
 
       if (orderedActs.length === 1) {
-        summaryEl.innerHTML = `<strong>1 parada programada:</strong><br/>${orderedActs[0].name}`;
+        summaryEl.innerHTML = `<strong>1 parada programada:</strong><br/>${orderedActs[0].nombre}`;
         return;
       }
 
@@ -617,31 +1273,6 @@
         routeLayer = L.polyline(bounds, { color: "#2563eb", dashArray: "6,6" }).addTo(map);
         summaryEl.innerHTML = `<strong>${orderedActs.length} paradas programadas</strong> (ruta referencial).`;
       }
-    }
-
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(schedules, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `itinerario-${currentDate}.json`;
-      a.click();
-    }
-
-    function importJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          schedules = JSON.parse(e.target.result);
-          saveState();
-          renderTimeline();
-          showToast("✅ Itinerario cargado correctamente.");
-        } catch {
-          showToast("⚠️ El archivo JSON no es válido.");
-        }
-      };
-      reader.readAsText(file);
     }
 
     const datePicker = document.getElementById("datePicker");
