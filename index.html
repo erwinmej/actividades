@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Planificador Recreativo Georreferenciado</title>
+  <title>Planificador de Actividades</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
@@ -156,19 +156,8 @@
       color: #1e293b;
       white-space: nowrap;
     }
-    .activity-sub {
-      font-size: 0.76rem;
-      color: #334155;
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-    .activity-sub-cat { text-transform: capitalize; }
-    .activity-sub-time { color: #475569; white-space: nowrap; }
-    .activity-meta { font-size: 0.76rem; color: #475569; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
-    .activity-details { font-style: italic; color: #334155; flex: 1; }
+    .activity-sub { font-size: 0.76rem; color: #334155; margin-bottom: 4px; text-transform: capitalize; }
+    .activity-meta { font-size: 0.76rem; color: #475569; display: flex; justify-content: space-between; align-items: center; }
     .activity-link { color: var(--primary); text-decoration: none; font-weight: 600; }
     .activity-link:hover { text-decoration: underline; }
 
@@ -417,24 +406,27 @@
       border-radius: 6px;
     }
 
-    .mobile-bottom-actions { display: none; }
-
     /* Vista móvil con 2 pestañas */
     @media (max-width: 900px) {
-      .header-right .btn-bottom-mobile { display: none; }
-      .mobile-bottom-actions {
-        display: flex;
-        gap: 8px;
-        padding: 8px 12px;
-        background: var(--panel);
-        border-top: 1px solid var(--border);
-        flex-shrink: 0;
+      header { padding: 8px 12px; gap: 6px; }
+      .header-left { width: 100%; justify-content: space-between; }
+      .header-left h1 { font-size: 0.98rem; }
+      .header-right {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        width: 100%;
       }
-      .mobile-bottom-actions button {
-        flex: 1;
-        padding: 9px 10px;
-        font-size: 0.84rem;
+      .header-right button {
+        width: 100%;
+        padding: 8px 6px;
+        font-size: 0.8rem;
+        text-align: center;
       }
+      #btnNewAct { grid-column: 1; grid-row: 1; }
+      #btnClearDay { grid-column: 2; grid-row: 1; }
+      #btnExportImg { grid-column: 1; grid-row: 2; }
+      #btnGCal { grid-column: 2; grid-row: 2; }
       .mobile-tabs { display: flex; }
       main {
         display: flex;
@@ -466,14 +458,14 @@
 
   <header>
     <div class="header-left">
-      <h1>🧩 Ruta & Horario Recreativo</h1>
+      <h1>🧩 Programar actividades</h1>
       <input type="date" id="datePicker" />
     </div>
     <div class="header-right">
-      <button class="primary btn-top-mobile" onclick="openAddModal()">+ Nueva actividad</button>
-      <button class="btn-top-mobile" onclick="clearDay()">Limpiar día</button>
-      <button class="btn-bottom-mobile" onclick="exportPlanAsImage()">🖼️ Descargar Imagen</button>
-      <button class="cal-btn btn-bottom-mobile" onclick="downloadDayICS()">📅 Google Calendar (.ics)</button>
+      <button id="btnNewAct" class="primary" onclick="openAddModal()">+ Nueva actividad</button>
+      <button id="btnClearDay" onclick="clearDay()">Limpiar día</button>
+      <button id="btnExportImg" onclick="exportPlanAsImage()">🖼️ Descargar Imagen</button>
+      <button id="btnGCal" class="cal-btn" onclick="downloadDayICS()">📅 Google Calendar (.ics)</button>
     </div>
   </header>
 
@@ -523,9 +515,6 @@
         Arrastra o toca al menos 2 actividades en el horario para trazar el recorrido.
       </div>
     </section>
-
-    <!-- Barra inferior en celular para Descargar Imagen y Google Calendar (.ics) -->
-    <div class="mobile-bottom-actions" id="mobileBottomActions"></div>
   </main>
 
   <!-- Escenario para generar Imagen / PDF (Lista izquierda / Mapa derecha) -->
@@ -1182,8 +1171,7 @@
         text: act.nombre,
         dates: `${startStr}/${endStr}`,
         ctz: "America/Lima",
-        details: detailsParts.join("
-"),
+        details: detailsParts.join("\n"),
         location
       });
       return `https://calendar.google.com/calendar/render?${params.toString()}`;
@@ -1191,11 +1179,10 @@
 
     function escapeICS(text) {
       return String(text || "")
-        .replace(/\/g, "\\")
-        .replace(/;/g, "\;")
-        .replace(/,/g, "\,")
-        .replace(/
-/g, "\n");
+        .replace(/\\/g, "\\\\")
+        .replace(/;/g, "\\;")
+        .replace(/,/g, "\\,")
+        .replace(/\n/g, "\\n");
     }
 
     function downloadDayICS() {
@@ -1232,8 +1219,7 @@
           `DESCRIPTION:${escapeICS(desc)}`,
           `LOCATION:${escapeICS(act.link || `${act.lat},${act.lng}`)}`,
           "END:VEVENT"
-        ].join("
-");
+        ].join("\r\n");
       });
 
       const icsContent = [
@@ -1243,8 +1229,7 @@
         "CALSCALE:GREGORIAN",
         ...vevents,
         "END:VCALENDAR"
-      ].join("
-");
+      ].join("\r\n");
 
       const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
       const a = document.createElement("a");
@@ -1456,8 +1441,7 @@
         const matchQ = !filterQ ||
           act.nombre.toLowerCase().includes(filterQ) ||
           act.categoria.toLowerCase().includes(filterQ) ||
-          act.tipo.toLowerCase().includes(filterQ) ||
-          (act.detalles || "").toLowerCase().includes(filterQ);
+          act.tipo.toLowerCase().includes(filterQ);
         return matchH && matchQ;
       });
 
@@ -1474,12 +1458,9 @@
             <div class="activity-title">${act.nombre}</div>
             <span class="badge-horario">${act.horario}</span>
           </div>
-          <div class="activity-sub">
-            <span class="activity-sub-cat">${act.categoria} · ${act.tipo}</span>
-            <span class="activity-sub-time">⏱ ${act.duracionmin} min · 🕒 ${act.horaabre}:00-${act.horacierra}:00</span>
-          </div>
+          <div class="activity-sub">${act.categoria} · ${act.tipo}</div>
           <div class="activity-meta">
-            <span class="activity-details">${act.detalles ? `📝 ${act.detalles}` : ""}</span>
+            <span>⏱ ${act.duracionmin} min · 🕒 ${act.horaabre}:00-${act.horacierra}:00</span>
             ${act.link ? `<a href="${act.link}" target="_blank" rel="noopener" class="activity-link" onclick="event.stopPropagation()">Ver ↗</a>` : ""}
           </div>
         `;
@@ -1704,23 +1685,9 @@
       renderTimeline();
     });
 
-    function syncMobileBottomButtons() {
-      const bottomBox = document.getElementById("mobileBottomActions");
-      if (!bottomBox) return;
-      if (window.innerWidth <= 900 && !bottomBox.dataset.populated) {
-        bottomBox.innerHTML = `
-          <button type="button" onclick="exportPlanAsImage()">🖼️ Descargar Imagen</button>
-          <button type="button" class="cal-btn" onclick="downloadDayICS()">📅 Google Calendar (.ics)</button>
-        `;
-        bottomBox.dataset.populated = "1";
-      }
-    }
-
-    syncMobileBottomButtons();
     renderCatalog();
     renderTimeline();
     window.addEventListener("resize", () => {
-      syncMobileBottomButtons();
       if (window.innerWidth > 900 || document.body.classList.contains("mobile-view-map")) {
         map.invalidateSize();
       }
