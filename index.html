@@ -52,12 +52,13 @@
       padding: 7px 11px;
       border-radius: 6px;
       border: 1px solid var(--border);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       background: #fff;
       color: var(--text);
     }
     button { cursor: pointer; }
     button.primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+    button.cal-btn { background: #0f766e; color: #fff; border-color: #0f766e; font-weight: 600; }
     button:hover { opacity: 0.92; }
 
     /* Pestañas para celular */
@@ -145,7 +146,7 @@
     .horario-noche { background-color: #ede9fe; border-color: #ddd6fe; border-left-color: #7c3aed; }
 
     .activity-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
-    .activity-title {{ font-weight: 700; font-size: 0.9rem; line-height: 1.25; }}
+    .activity-title { font-weight: 700; font-size: 0.9rem; line-height: 1.25; }
     .badge-horario {
       font-size: 0.7rem;
       font-weight: 700;
@@ -193,10 +194,24 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      gap: 8px;
       box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08);
     }
     .scheduled-block strong { display: block; font-size: 0.87rem; }
     .scheduled-block span { font-size: 0.75rem; color: #334155; }
+    .block-actions { display: flex; align-items: center; gap: 4px; }
+    .gcal-mini-btn {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #cbd5e1;
+      color: #0f766e;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .gcal-mini-btn:hover { background: #f0fdfa; }
     .remove-btn {
       background: transparent;
       border: none;
@@ -232,7 +247,7 @@
       padding: 10px 16px;
       border-radius: 8px;
       font-size: 0.85rem;
-      z-index: 3000;
+      z-index: 4000;
       display: none;
     }
     .custom-marker {
@@ -327,6 +342,37 @@
       gap: 8px;
     }
 
+    /* Plantilla oculta para exportar Imagen / PDF con itinerario + mapa */
+    #exportStage {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 920px;
+      background: #ffffff;
+      color: #1e293b;
+      padding: 24px;
+      border: 1px solid #cbd5e1;
+      z-index: -1;
+    }
+    .export-title { font-size: 1.35rem; font-weight: 800; margin-bottom: 4px; }
+    .export-sub { font-size: 0.9rem; color: #475569; margin-bottom: 14px; }
+    .export-map-box {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: #f8fafc;
+    }
+    .export-map-box img { width: 100%; height: 340px; object-fit: cover; display: block; }
+    .export-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .export-table th, .export-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .export-table th { background: #1e293b; color: #ffffff; }
+
     /* Vista móvil con 2 pestañas */
     @media (max-width: 900px) {
       .mobile-tabs { display: flex; }
@@ -365,6 +411,9 @@
     </div>
     <div class="header-right">
       <button class="primary" onclick="openAddModal()">+ Nueva actividad</button>
+      <button class="cal-btn" onclick="downloadDayICS()">📅 Google Calendar (.ics)</button>
+      <button onclick="exportPlanAsImage()">🖼️ Imagen</button>
+      <button onclick="exportPlanAsPDF()">📄 PDF</button>
       <button onclick="clearDay()">Limpiar día</button>
     </div>
   </header>
@@ -416,6 +465,28 @@
       </div>
     </section>
   </main>
+
+  <!-- Escenario oculto para generar Imagen / PDF -->
+  <div id="exportStage">
+    <div class="export-title" id="expTitle">Itinerario Recreativo</div>
+    <div class="export-sub" id="expSub"></div>
+    <div class="export-map-box">
+      <img id="expMapImg" alt="Mapa del itinerario" />
+    </div>
+    <table class="export-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Hora</th>
+          <th>Actividad</th>
+          <th>Categoría / Tipo</th>
+          <th>Horario</th>
+          <th>Duración</th>
+        </tr>
+      </thead>
+      <tbody id="expTableBody"></tbody>
+    </table>
+  </div>
 
   <!-- Modal Agregar Nueva Actividad -->
   <div class="modal-backdrop" id="addModal">
@@ -516,354 +587,354 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
     // --- CATÁLOGO BASE IMPORTADO DESDE TU EXCEL ---
     const BASE_ACTIVITIES = [
-  {
-    "id": "act-1",
-    "horario": "Mañana",
-    "categoria": "desayuno",
-    "nombre": "Desayuno / Café en Barranco",
-    "tipo": "Gastronomía",
-    "duracionmin": 60,
-    "horaabre": 8,
-    "horacierra": 13,
-    "link": "https://maps.app.goo.gl/EcdJNc3xSVYN5rVg6",
-    "lat": -12.149961,
-    "lng": -77.021691,
-    "detalles": "Improvisar"
-  },
-  {
-    "id": "act-2",
-    "horario": "Mañana",
-    "categoria": "desayuno",
-    "nombre": "Desayuno / Centro de Lima",
-    "tipo": "Gastronomía",
-    "duracionmin": 60,
-    "horaabre": 8,
-    "horacierra": 13,
-    "link": "https://maps.app.goo.gl/i16czmux5JpLTX336",
-    "lat": -12.046849,
-    "lng": -77.03191,
-    "detalles": "Improvisar"
-  },
-  {
-    "id": "act-3",
-    "horario": "Variado",
-    "categoria": "desayuno",
-    "nombre": "La Posada Del Mirador",
-    "tipo": "Gastronomía",
-    "duracionmin": 90,
-    "horaabre": 8,
-    "horacierra": 12,
-    "link": "https://maps.app.goo.gl/K7BAYySQzsxVLENDA",
-    "lat": -12.149567,
-    "lng": -77.023396,
-    "detalles": "Vista al mar"
-  },
-  {
-    "id": "act-4",
-    "horario": "Variado",
-    "categoria": "almuerzo",
-    "nombre": "Restaurante Javier (Barranco)",
-    "tipo": "Gastronomía",
-    "duracionmin": 90,
-    "horaabre": 11,
-    "horacierra": 22,
-    "link": "https://maps.app.goo.gl/wi4MVGbhsWSZURgH6",
-    "lat": -12.149831,
-    "lng": -77.023303,
-    "detalles": "Vista al mar, aunque depende del sitio creo jj"
-  },
-  {
-    "id": "act-5",
-    "horario": "Variado",
-    "categoria": "almuerzo/cena",
-    "nombre": "Restaurante Comida Coreana NODAJI",
-    "tipo": "Gastronomía",
-    "duracionmin": 90,
-    "horaabre": 12,
-    "horacierra": 20,
-    "link": "https://maps.app.goo.gl/nxpeKaM2KLJFm7ZE8",
-    "lat": -12.102718,
-    "lng": -77.001182,
-    "detalles": "Por ir"
-  },
-  {
-    "id": "act-6",
-    "horario": "Variado",
-    "categoria": "paseo",
-    "nombre": "Circuito Mágico del Agua",
-    "tipo": "Paseo",
-    "duracionmin": 90,
-    "horaabre": 15,
-    "horacierra": 22,
-    "link": "https://maps.app.goo.gl/mfNCLtRSisJGiWWm9",
-    "lat": -12.07053,
-    "lng": -77.033091,
-    "detalles": "Tarde o noche"
-  },
-  {
-    "id": "act-7",
-    "horario": "Variado",
-    "categoria": "paseo",
-    "nombre": "Paseo por Barranco",
-    "tipo": "Paseo",
-    "duracionmin": 90,
-    "horaabre": 8,
-    "horacierra": 22,
-    "link": "https://maps.app.goo.gl/EcdJNc3xSVYN5rVg6",
-    "lat": -12.149397,
-    "lng": -77.021157,
-    "detalles": "Improvisar"
-  },
-  {
-    "id": "act-8",
-    "horario": "Variado",
-    "categoria": "paseo",
-    "nombre": "Paseo por el centro de Lima",
-    "tipo": "Paseo",
-    "duracionmin": 90,
-    "horaabre": 8,
-    "horacierra": 23,
-    "link": "https://maps.app.goo.gl/i16czmux5JpLTX336",
-    "lat": -12.045999,
-    "lng": -77.03058,
-    "detalles": "Improvisar"
-  },
-  {
-    "id": "act-9",
-    "horario": "Variado",
-    "categoria": "paseo",
-    "nombre": "Caminata Malecón de Miraflores",
-    "tipo": "Paseo",
-    "duracionmin": 90,
-    "horaabre": 8,
-    "horacierra": 23,
-    "link": "https://maps.app.goo.gl/7b3ffmy5k6sPwDeE7",
-    "lat": -12.127638,
-    "lng": -77.035593,
-    "detalles": "Improvisar"
-  },
-  {
-    "id": "act-10",
-    "horario": "Variado",
-    "categoria": "café",
-    "nombre": "La Caffetteria di Lonato",
-    "tipo": "Gastronomía",
-    "duracionmin": 150,
-    "horaabre": 7,
-    "horacierra": 23,
-    "link": "https://maps.app.goo.gl/GJV7sjsxYG79MvNq6",
-    "lat": -12.115908,
-    "lng": -77.041589,
-    "detalles": "Temática f1"
-  },
-  {
-    "id": "act-11",
-    "horario": "Variado",
-    "categoria": "café",
-    "nombre": "PODIUM racing café",
-    "tipo": "Entretenimiento",
-    "duracionmin": 150,
-    "horaabre": 11,
-    "horacierra": 20,
-    "link": "https://maps.app.goo.gl/Db6hwcdXX73PZyrQ7",
-    "lat": -12.088343,
-    "lng": -77.031772,
-    "detalles": "simuladores, parece que tambipen es café"
-  },
-  {
-    "id": "act-12",
-    "horario": "Variado",
-    "categoria": "juegos de mesa",
-    "nombre": "Ludic (Miraflores)",
-    "tipo": "Entretenimiento",
-    "duracionmin": 90,
-    "horaabre": 8,
-    "horacierra": 23,
-    "link": "https://www.instagram.com/ludiccoffeebar/",
-    "lat": -12.121128,
-    "lng": -77.033017,
-    "detalles": "Para probar juegos de mesa"
-  },
-  {
-    "id": "act-13",
-    "horario": "Variado",
-    "categoria": "cine",
-    "nombre": "Cineplanet (Mall del Sur)",
-    "tipo": "Entretenimiento",
-    "duracionmin": 120,
-    "horaabre": 14,
-    "horacierra": 23,
-    "link": "https://www.cineplanet.com.pe/cinemas/cp-mall-del-sur",
-    "lat": -12.15591,
-    "lng": -76.981612,
-    "detalles": "buscar cartelera según día y hora :P"
-  },
-  {
-    "id": "act-14",
-    "horario": "Variado",
-    "categoria": "cine",
-    "nombre": "Cineplanet (Primavera)",
-    "tipo": "Entretenimiento",
-    "duracionmin": 120,
-    "horaabre": 14,
-    "horacierra": 23,
-    "link": "https://www.cineplanet.com.pe/cinemas/cp-primavera",
-    "lat": -12.111444,
-    "lng": -77.002025,
-    "detalles": "buscar cartelera según día y hora :P"
-  },
-  {
-    "id": "act-15",
-    "horario": "Variado",
-    "categoria": "cine",
-    "nombre": "CineMark (Plaza Lima Sur)",
-    "tipo": "Entretenimiento",
-    "duracionmin": 120,
-    "horaabre": 12,
-    "horacierra": 22,
-    "link": "https://www.cinemark-peru.com/",
-    "lat": -12.17195,
-    "lng": -77.013526,
-    "detalles": "buscar cartelera según día y hora :P"
-  },
-  {
-    "id": "act-16",
-    "horario": "Variado",
-    "categoria": "cine",
-    "nombre": "CinePolis (Miraflores)",
-    "tipo": "Entretenimiento",
-    "duracionmin": 120,
-    "horaabre": 14,
-    "horacierra": 22,
-    "link": "https://www.google.com/maps/place/Cin%C3%A9polis+Larcomar/@-12.1318469,-77.0305897,67m/data=!3m1!1e3!4m12!1m5!3m4!2zMTLCsDA3JzU0LjgiUyA3N8KwMDEnNDkuMSJX!8m2!3d-12.1319!4d-77.0303!3m5!1s0x9105b7d843fa9f41:0x9b9c2447269fac39!8m2!3d-12.1318493!4d-77.0304616!16s%2Fg%2F11k4fnh_r_?hl=es&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
-    "lat": -12.1319,
-    "lng": -77.0303,
-    "detalles": "buscar cartelera según día y hora :P"
-  },
-  {
-    "id": "act-17",
-    "horario": "Noche",
-    "categoria": "paseo",
-    "nombre": "Tour del miedo Cementerio Presbítero",
-    "tipo": "Paseo",
-    "duracionmin": 90,
-    "horaabre": 18,
-    "horacierra": 21,
-    "link": "https://www.joinnus.com/events/entertainment/-tour-del-miedo-cementerio-presbitero-con-traslado-2026-73722",
-    "lat": -12.041904,
-    "lng": -77.009222,
-    "detalles": "Para recorrer"
-  },
-  {
-    "id": "act-18",
-    "horario": "Noche",
-    "categoria": "cena",
-    "nombre": "Rústica (Costa Verde)",
-    "tipo": "Gastronomía",
-    "duracionmin": 90,
-    "horaabre": 11,
-    "horacierra": 23,
-    "link": "https://maps.app.goo.gl/xNUsDZLQgxhVeRxY6",
-    "lat": -12.148906,
-    "lng": -77.024696,
-    "detalles": "Por la vista al mar"
-  },
-  {
-    "id": "act-19",
-    "horario": "Noche",
-    "categoria": "karaoke",
-    "nombre": "Karaoke minibox (boxiss Miraflores)",
-    "tipo": "Música",
-    "duracionmin": 150,
-    "horaabre": 18,
-    "horacierra": 23,
-    "link": "https://maps.app.goo.gl/R2bwWMAJTzqGgJ6A8",
-    "lat": -12.118835,
-    "lng": -77.035234,
-    "detalles": "Para los gallos"
-  },
-  {
-    "id": "act-20",
-    "horario": "Noche",
-    "categoria": "karaoke",
-    "nombre": "Karaoke minibox (boxiss Barranco)",
-    "tipo": "Música",
-    "duracionmin": 150,
-    "horaabre": 18,
-    "horacierra": 23,
-    "link": "https://maps.app.goo.gl/6icyB2qDSbvPmagL9",
-    "lat": -12.150629,
-    "lng": -77.020339,
-    "detalles": "Para los gallos"
-  },
-  {
-    "id": "act-21",
-    "horario": "Noche",
-    "categoria": "karaoke",
-    "nombre": "Karaoke sala (Sopranos Surco)",
-    "tipo": "Música",
-    "duracionmin": 150,
-    "horaabre": 18,
-    "horacierra": 23,
-    "link": "https://maps.app.goo.gl/w1KCGf3RPKAo8EDV9",
-    "lat": -12.121547,
-    "lng": -76.99805,
-    "detalles": "Para los gallos"
-  },
-  {
-    "id": "act-22",
-    "horario": "Noche",
-    "categoria": "karaoke",
-    "nombre": "Karaoke sala (Sopranos - San Borja)",
-    "tipo": "Música",
-    "duracionmin": 150,
-    "horaabre": 18,
-    "horacierra": 23,
-    "link": "https://maps.app.goo.gl/2whHJuzLbQ6b2VJg7",
-    "lat": -12.100677,
-    "lng": -77.001427,
-    "detalles": "Para los gallos"
-  },
-  {
-    "id": "act-23",
-    "horario": "Noche",
-    "categoria": "karaoke",
-    "nombre": "Karaoke sala (Stragos - San Borja)",
-    "tipo": "Música",
-    "duracionmin": 150,
-    "horaabre": 18,
-    "horacierra": 23,
-    "link": "https://maps.app.goo.gl/BpYff9SzzebPQLgx6",
-    "lat": -12.091003,
-    "lng": -77.005192,
-    "detalles": "Para los gallos"
-  },
-  {
-    "id": "act-24",
-    "horario": "Noche",
-    "categoria": "karaoke",
-    "nombre": "Karaoke sala (Milenium - SJM)",
-    "tipo": "Música",
-    "duracionmin": 150,
-    "horaabre": 18,
-    "horacierra": 23,
-    "link": "https://maps.app.goo.gl/J3vyJiw6KPR2rWRk6",
-    "lat": -12.160534,
-    "lng": -76.973395,
-    "detalles": "Para los gallos"
-  }
-];
+      {
+        "id": "act-1",
+        "horario": "Mañana",
+        "categoria": "desayuno",
+        "nombre": "Desayuno / Café en Barranco",
+        "tipo": "Gastronomía",
+        "duracionmin": 60,
+        "horaabre": 8,
+        "horacierra": 13,
+        "link": "https://maps.app.goo.gl/EcdJNc3xSVYN5rVg6",
+        "lat": -12.149961,
+        "lng": -77.021691,
+        "detalles": "Improvisar"
+      },
+      {
+        "id": "act-2",
+        "horario": "Mañana",
+        "categoria": "desayuno",
+        "nombre": "Desayuno / Centro de Lima",
+        "tipo": "Gastronomía",
+        "duracionmin": 60,
+        "horaabre": 8,
+        "horacierra": 13,
+        "link": "https://maps.app.goo.gl/i16czmux5JpLTX336",
+        "lat": -12.046849,
+        "lng": -77.03191,
+        "detalles": "Improvisar"
+      },
+      {
+        "id": "act-3",
+        "horario": "Variado",
+        "categoria": "desayuno",
+        "nombre": "La Posada Del Mirador",
+        "tipo": "Gastronomía",
+        "duracionmin": 90,
+        "horaabre": 8,
+        "horacierra": 12,
+        "link": "https://maps.app.goo.gl/K7BAYySQzsxVLENDA",
+        "lat": -12.149567,
+        "lng": -77.023396,
+        "detalles": "Vista al mar"
+      },
+      {
+        "id": "act-4",
+        "horario": "Variado",
+        "categoria": "almuerzo",
+        "nombre": "Restaurante Javier (Barranco)",
+        "tipo": "Gastronomía",
+        "duracionmin": 90,
+        "horaabre": 11,
+        "horacierra": 22,
+        "link": "https://maps.app.goo.gl/wi4MVGbhsWSZURgH6",
+        "lat": -12.149831,
+        "lng": -77.023303,
+        "detalles": "Vista al mar, aunque depende del sitio creo jj"
+      },
+      {
+        "id": "act-5",
+        "horario": "Variado",
+        "categoria": "almuerzo/cena",
+        "nombre": "Restaurante Comida Coreana NODAJI",
+        "tipo": "Gastronomía",
+        "duracionmin": 90,
+        "horaabre": 12,
+        "horacierra": 20,
+        "link": "https://maps.app.goo.gl/nxpeKaM2KLJFm7ZE8",
+        "lat": -12.102718,
+        "lng": -77.001182,
+        "detalles": "Por ir"
+      },
+      {
+        "id": "act-6",
+        "horario": "Variado",
+        "categoria": "paseo",
+        "nombre": "Circuito Mágico del Agua",
+        "tipo": "Paseo",
+        "duracionmin": 90,
+        "horaabre": 15,
+        "horacierra": 22,
+        "link": "https://maps.app.goo.gl/mfNCLtRSisJGiWWm9",
+        "lat": -12.07053,
+        "lng": -77.033091,
+        "detalles": "Tarde o noche"
+      },
+      {
+        "id": "act-7",
+        "horario": "Variado",
+        "categoria": "paseo",
+        "nombre": "Paseo por Barranco",
+        "tipo": "Paseo",
+        "duracionmin": 90,
+        "horaabre": 8,
+        "horacierra": 22,
+        "link": "https://maps.app.goo.gl/EcdJNc3xSVYN5rVg6",
+        "lat": -12.149397,
+        "lng": -77.021157,
+        "detalles": "Improvisar"
+      },
+      {
+        "id": "act-8",
+        "horario": "Variado",
+        "categoria": "paseo",
+        "nombre": "Paseo por el centro de Lima",
+        "tipo": "Paseo",
+        "duracionmin": 90,
+        "horaabre": 8,
+        "horacierra": 23,
+        "link": "https://maps.app.goo.gl/i16czmux5JpLTX336",
+        "lat": -12.045999,
+        "lng": -77.03058,
+        "detalles": "Improvisar"
+      },
+      {
+        "id": "act-9",
+        "horario": "Variado",
+        "categoria": "paseo",
+        "nombre": "Caminata Malecón de Miraflores",
+        "tipo": "Paseo",
+        "duracionmin": 90,
+        "horaabre": 8,
+        "horacierra": 23,
+        "link": "https://maps.app.goo.gl/7b3ffmy5k6sPwDeE7",
+        "lat": -12.127638,
+        "lng": -77.035593,
+        "detalles": "Improvisar"
+      },
+      {
+        "id": "act-10",
+        "horario": "Variado",
+        "categoria": "café",
+        "nombre": "La Caffetteria di Lonato",
+        "tipo": "Gastronomía",
+        "duracionmin": 150,
+        "horaabre": 7,
+        "horacierra": 23,
+        "link": "https://maps.app.goo.gl/GJV7sjsxYG79MvNq6",
+        "lat": -12.115908,
+        "lng": -77.041589,
+        "detalles": "Temática f1"
+      },
+      {
+        "id": "act-11",
+        "horario": "Variado",
+        "categoria": "café",
+        "nombre": "PODIUM racing café",
+        "tipo": "Entretenimiento",
+        "duracionmin": 150,
+        "horaabre": 11,
+        "horacierra": 20,
+        "link": "https://maps.app.goo.gl/Db6hwcdXX73PZyrQ7",
+        "lat": -12.088343,
+        "lng": -77.031772,
+        "detalles": "simuladores, parece que tambipen es café"
+      },
+      {
+        "id": "act-12",
+        "horario": "Variado",
+        "categoria": "juegos de mesa",
+        "nombre": "Ludic (Miraflores)",
+        "tipo": "Entretenimiento",
+        "duracionmin": 90,
+        "horaabre": 8,
+        "horacierra": 23,
+        "link": "https://www.instagram.com/ludiccoffeebar/",
+        "lat": -12.121128,
+        "lng": -77.033017,
+        "detalles": "Para probar juegos de mesa"
+      },
+      {
+        "id": "act-13",
+        "horario": "Variado",
+        "categoria": "cine",
+        "nombre": "Cineplanet (Mall del Sur)",
+        "tipo": "Entretenimiento",
+        "duracionmin": 120,
+        "horaabre": 14,
+        "horacierra": 23,
+        "link": "https://www.cineplanet.com.pe/cinemas/cp-mall-del-sur",
+        "lat": -12.15591,
+        "lng": -76.981612,
+        "detalles": "buscar cartelera según día y hora :P"
+      },
+      {
+        "id": "act-14",
+        "horario": "Variado",
+        "categoria": "cine",
+        "nombre": "Cineplanet (Primavera)",
+        "tipo": "Entretenimiento",
+        "duracionmin": 120,
+        "horaabre": 14,
+        "horacierra": 23,
+        "link": "https://www.cineplanet.com.pe/cinemas/cp-primavera",
+        "lat": -12.111444,
+        "lng": -77.002025,
+        "detalles": "buscar cartelera según día y hora :P"
+      },
+      {
+        "id": "act-15",
+        "horario": "Variado",
+        "categoria": "cine",
+        "nombre": "CineMark (Plaza Lima Sur)",
+        "tipo": "Entretenimiento",
+        "duracionmin": 120,
+        "horaabre": 12,
+        "horacierra": 22,
+        "link": "https://www.cinemark-peru.com/",
+        "lat": -12.17195,
+        "lng": -77.013526,
+        "detalles": "buscar cartelera según día y hora :P"
+      },
+      {
+        "id": "act-16",
+        "horario": "Variado",
+        "categoria": "cine",
+        "nombre": "CinePolis (Miraflores)",
+        "tipo": "Entretenimiento",
+        "duracionmin": 120,
+        "horaabre": 14,
+        "horacierra": 22,
+        "link": "https://www.google.com/maps/place/Cin%C3%A9polis+Larcomar/@-12.1318469,-77.0305897,67m/data=!3m1!1e3!4m12!1m5!3m4!2zMTLCsDA3JzU0LjgiUyA3N8KwMDEnNDkuMSJX!8m2!3d-12.1319!4d-77.0303!3m5!1s0x9105b7d843fa9f41:0x9b9c2447269fac39!8m2!3d-12.1318493!4d-77.0304616!16s%2Fg%2F11k4fnh_r_?hl=es&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D",
+        "lat": -12.1319,
+        "lng": -77.0303,
+        "detalles": "buscar cartelera según día y hora :P"
+      },
+      {
+        "id": "act-17",
+        "horario": "Noche",
+        "categoria": "paseo",
+        "nombre": "Tour del miedo Cementerio Presbítero",
+        "tipo": "Paseo",
+        "duracionmin": 90,
+        "horaabre": 18,
+        "horacierra": 21,
+        "link": "https://www.joinnus.com/events/entertainment/-tour-del-miedo-cementerio-presbitero-con-traslado-2026-73722",
+        "lat": -12.041904,
+        "lng": -77.009222,
+        "detalles": "Para recorrer"
+      },
+      {
+        "id": "act-18",
+        "horario": "Noche",
+        "categoria": "cena",
+        "nombre": "Rústica (Costa Verde)",
+        "tipo": "Gastronomía",
+        "duracionmin": 90,
+        "horaabre": 11,
+        "horacierra": 23,
+        "link": "https://maps.app.goo.gl/xNUsDZLQgxhVeRxY6",
+        "lat": -12.148906,
+        "lng": -77.024696,
+        "detalles": "Por la vista al mar"
+      },
+      {
+        "id": "act-19",
+        "horario": "Noche",
+        "categoria": "karaoke",
+        "nombre": "Karaoke minibox (boxiss Miraflores)",
+        "tipo": "Música",
+        "duracionmin": 150,
+        "horaabre": 18,
+        "horacierra": 23,
+        "link": "https://maps.app.goo.gl/R2bwWMAJTzqGgJ6A8",
+        "lat": -12.118835,
+        "lng": -77.035234,
+        "detalles": "Para los gallos"
+      },
+      {
+        "id": "act-20",
+        "horario": "Noche",
+        "categoria": "karaoke",
+        "nombre": "Karaoke minibox (boxiss Barranco)",
+        "tipo": "Música",
+        "duracionmin": 150,
+        "horaabre": 18,
+        "horacierra": 23,
+        "link": "https://maps.app.goo.gl/6icyB2qDSbvPmagL9",
+        "lat": -12.150629,
+        "lng": -77.020339,
+        "detalles": "Para los gallos"
+      },
+      {
+        "id": "act-21",
+        "horario": "Noche",
+        "categoria": "karaoke",
+        "nombre": "Karaoke sala (Sopranos Surco)",
+        "tipo": "Música",
+        "duracionmin": 150,
+        "horaabre": 18,
+        "horacierra": 23,
+        "link": "https://maps.app.goo.gl/w1KCGf3RPKAo8EDV9",
+        "lat": -12.121547,
+        "lng": -76.99805,
+        "detalles": "Para los gallos"
+      },
+      {
+        "id": "act-22",
+        "horario": "Noche",
+        "categoria": "karaoke",
+        "nombre": "Karaoke sala (Sopranos - San Borja)",
+        "tipo": "Música",
+        "duracionmin": 150,
+        "horaabre": 18,
+        "horacierra": 23,
+        "link": "https://maps.app.goo.gl/2whHJuzLbQ6b2VJg7",
+        "lat": -12.100677,
+        "lng": -77.001427,
+        "detalles": "Para los gallos"
+      },
+      {
+        "id": "act-23",
+        "horario": "Noche",
+        "categoria": "karaoke",
+        "nombre": "Karaoke sala (Stragos - San Borja)",
+        "tipo": "Música",
+        "duracionmin": 150,
+        "horaabre": 18,
+        "horacierra": 23,
+        "link": "https://maps.app.goo.gl/BpYff9SzzebPQLgx6",
+        "lat": -12.091003,
+        "lng": -77.005192,
+        "detalles": "Para los gallos"
+      },
+      {
+        "id": "act-24",
+        "horario": "Noche",
+        "categoria": "karaoke",
+        "nombre": "Karaoke sala (Milenium - SJM)",
+        "tipo": "Música",
+        "duracionmin": 150,
+        "horaabre": 18,
+        "horacierra": 23,
+        "link": "https://maps.app.goo.gl/J3vyJiw6KPR2rWRk6",
+        "lat": -12.160534,
+        "lng": -76.973395,
+        "detalles": "Para los gallos"
+      }
+    ];
 
-    // Cargar actividades adicionales guardadas en el navegador
     let customActivities = JSON.parse(localStorage.getItem("rec_custom_activities") || "[]");
     function getAllActivities() {
       return [...BASE_ACTIVITIES, ...customActivities];
     }
 
-    // Configuración de jornada: 07:00 a 23:00 en intervalos de 30 minutos
     const START_HOUR = 7;
     const END_HOUR = 23;
     const STEP_MINS = 30;
@@ -872,8 +943,8 @@
     let currentDate = new Date().toISOString().split("T")[0];
     let draggedActivityId = null;
     let selectedActivityId = null;
+    let lastRouteStats = null;
 
-    // Estilos según el campo "horario"
     function getHorarioStyle(horario) {
       const h = (horario || "").toLowerCase().trim();
       if (h === "mañana" || h === "manana") {
@@ -885,10 +956,11 @@
       return { className: "horario-variado", markerColor: "#0284c7" };
     }
 
-    // Inicializar Mapa Principal
-    const map = L.map("map").setView([-12.115, -77.022], 12);
+    // Inicializar Mapa Principal (preferCanvas + crossOrigin para exportación limpia)
+    const map = L.map("map", { preferCanvas: true }).setView([-12.115, -77.022], 12);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; OpenStreetMap contributors'
+      attribution: '&copy; OpenStreetMap contributors',
+      crossOrigin: true
     }).addTo(map);
     let markersLayer = L.layerGroup().addTo(map);
     let routeLayer = null;
@@ -1031,9 +1103,199 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.style.display = "block";
-      setTimeout(() => { t.style.display = "none"; }, 3200);
+      setTimeout(() => { t.style.display = "none"; }, 3400);
     }
 
+    // --- GOOGLE CALENDAR (URL por actividad + .ICS del día completo) ---
+    function buildGCalDateStr(dateStr, totalMins) {
+      const [y, mo, d] = dateStr.split("-");
+      const h = Math.floor(totalMins / 60).toString().padStart(2, "0");
+      const mi = (totalMins % 60).toString().padStart(2, "0");
+      return `${y}${mo}${d}T${h}${mi}00`;
+    }
+
+    function getGoogleCalendarEventUrl(act, startMins) {
+      const startStr = buildGCalDateStr(currentDate, startMins);
+      const endStr = buildGCalDateStr(currentDate, startMins + act.duracionmin);
+      const location = act.link || `${act.lat},${act.lng}`;
+      const detailsParts = [
+        `Horario: ${act.horario}`,
+        `Categoría: ${act.categoria} (${act.tipo})`,
+        act.detalles ? `Notas: ${act.detalles}` : "",
+        act.lat && act.lng ? `Coordenadas: ${act.lat}, ${act.lng}` : ""
+      ].filter(Boolean);
+
+      const params = new URLSearchParams({
+        action: "TEMPLATE",
+        text: act.nombre,
+        dates: `${startStr}/${endStr}`,
+        ctz: "America/Lima",
+        details: detailsParts.join("\n"),
+        location
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function escapeICS(text) {
+      return String(text || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/;/g, "\\;")
+        .replace(/,/g, "\\,")
+        .replace(/\n/g, "\\n");
+    }
+
+    function downloadDayICS() {
+      const allActs = getAllActivities();
+      const dayItems = (schedules[currentDate] || [])
+        .sort((a, b) => a.startMins - b.startMins)
+        .map(item => ({ act: allActs.find(a => a.id === item.activityId), startMins: item.startMins }))
+        .filter(x => x.act);
+
+      if (!dayItems.length) {
+        showToast("⚠️ No hay actividades programadas en esta fecha para exportar a Google Calendar.");
+        return;
+      }
+
+      const nowStamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const vevents = dayItems.map(({ act, startMins }, idx) => {
+        const dtStart = buildGCalDateStr(currentDate, startMins);
+        const dtEnd = buildGCalDateStr(currentDate, startMins + act.duracionmin);
+        const uid = `${currentDate}-${act.id}-${idx}@planificador-rutas`;
+        const desc = [
+          `Horario: ${act.horario}`,
+          `Categoria: ${act.categoria} (${act.tipo})`,
+          act.detalles || "",
+          act.link || ""
+        ].filter(Boolean).join(" | ");
+
+        return [
+          "BEGIN:VEVENT",
+          `UID:${uid}`,
+          `DTSTAMP:${nowStamp}`,
+          `DTSTART;TZID=America/Lima:${dtStart}`,
+          `DTEND;TZID=America/Lima:${dtEnd}`,
+          `SUMMARY:${escapeICS(act.nombre)}`,
+          `DESCRIPTION:${escapeICS(desc)}`,
+          `LOCATION:${escapeICS(act.link || `${act.lat},${act.lng}`)}`,
+          "END:VEVENT"
+        ].join("\r\n");
+      });
+
+      const icsContent = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Planificador Recreativo//ES",
+        "CALSCALE:GREGORIAN",
+        ...vevents,
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `itinerario-${currentDate}.ics`;
+      a.click();
+      showToast("📅 Archivo .ics descargado. Ábrelo o impórtalo en Google Calendar.");
+    }
+
+    // --- EXPORTAR IMAGEN / PDF CON ITINERARIO + MAPA ---
+    async function captureMapDataUrl() {
+      const mapEl = document.getElementById("map");
+      map.invalidateSize();
+      await new Promise(r => setTimeout(r, 150));
+      try {
+        const canvas = await html2canvas(mapEl, {
+          useCORS: true,
+          allowTaint: true,
+          logging: false,
+          scale: 1.5
+        });
+        return canvas.toDataURL("image/png");
+      } catch (err) {
+        return "";
+      }
+    }
+
+    async function prepareExportStage() {
+      const allActs = getAllActivities();
+      const dayItems = (schedules[currentDate] || [])
+        .sort((a, b) => a.startMins - b.startMins)
+        .map(item => ({ act: allActs.find(a => a.id === item.activityId), startMins: item.startMins }))
+        .filter(x => x.act);
+
+      if (!dayItems.length) {
+        showToast("⚠️ Agrega al menos una actividad al horario antes de descargar.");
+        return null;
+      }
+
+      document.getElementById("expTitle").textContent = `Itinerario Recreativo — ${currentDate}`;
+      const statsText = lastRouteStats
+        ? ` · Distancia: ${lastRouteStats.km} km · Traslado aprox.: ${lastRouteStats.mins} min`
+        : "";
+      document.getElementById("expSub").textContent = `${dayItems.length} actividad(es) programada(s)${statsText}`;
+
+      const tbody = document.getElementById("expTableBody");
+      tbody.innerHTML = "";
+      dayItems.forEach(({ act, startMins }, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${minsToTime(startMins)} – ${minsToTime(startMins + act.duracionmin)}</td>
+          <td><b>${act.nombre}</b></td>
+          <td>${act.categoria} · ${act.tipo}</td>
+          <td>${act.horario}</td>
+          <td>${act.duracionmin} min</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const imgSrc = await captureMapDataUrl();
+      const expImg = document.getElementById("expMapImg");
+      if (imgSrc) {
+        expImg.src = imgSrc;
+        expImg.style.display = "block";
+      } else {
+        expImg.style.display = "none";
+      }
+
+      const stage = document.getElementById("exportStage");
+      return html2canvas(stage, {
+        useCORS: true,
+        allowTaint: true,
+        logging: false,
+        scale: 1.5
+      });
+    }
+
+    async function exportPlanAsImage() {
+      showToast("🖼️ Generando imagen del itinerario y mapa...");
+      const canvas = await prepareExportStage();
+      if (!canvas) return;
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = `itinerario-${currentDate}.png`;
+      a.click();
+      showToast("✅ Imagen descargada.");
+    }
+
+    async function exportPlanAsPDF() {
+      showToast("📄 Generando PDF del itinerario y mapa...");
+      const canvas = await prepareExportStage();
+      if (!canvas) return;
+
+      const { jsPDF } = window.jspdf;
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF({
+        orientation: canvas.width > canvas.height ? "landscape" : "portrait",
+        unit: "px",
+        format: [canvas.width, canvas.height]
+      });
+      pdf.addImage(imgData, "PNG", 0, 0, canvas.width, canvas.height);
+      pdf.save(`itinerario-${currentDate}.pdf`);
+      showToast("✅ PDF descargado.");
+    }
+
+    // --- RENDERIZADO Y LÓGICA DE ROMPECABEZAS ---
     function renderCatalog() {
       const container = document.getElementById("catalogList");
       const filterH = document.getElementById("filterHorario").value;
@@ -1105,6 +1367,7 @@
           if (act) {
             const st = getHorarioStyle(act.horario);
             const slotsCount = act.duracionmin / STEP_MINS;
+            const gcalUrl = getGoogleCalendarEventUrl(act, item.startMins);
             const block = document.createElement("div");
             block.className = `scheduled-block ${st.className}`;
             block.style.minHeight = `${slotsCount * 34}px`;
@@ -1113,7 +1376,10 @@
                 <strong>${act.nombre}</strong>
                 <span>${minsToTime(item.startMins)} – ${minsToTime(item.startMins + act.duracionmin)} (${act.duracionmin} min · ${act.categoria})</span>
               </div>
-              <button class="remove-btn" title="Quitar" onclick="event.stopPropagation(); removeScheduled('${item.instanceId}')">&times;</button>
+              <div class="block-actions">
+                <a class="gcal-mini-btn" href="${gcalUrl}" target="_blank" rel="noopener" title="Añadir a Google Calendar" onclick="event.stopPropagation()">+ Calendar</a>
+                <button class="remove-btn" title="Quitar" onclick="event.stopPropagation(); removeScheduled('${item.instanceId}')">&times;</button>
+              </div>
             `;
             content.appendChild(block);
           }
@@ -1208,6 +1474,7 @@
         map.removeLayer(routeLayer);
         routeLayer = null;
       }
+      lastRouteStats = null;
 
       const allActs = getAllActivities();
       const orderedActs = dayItems
@@ -1262,6 +1529,7 @@
 
           const km = (route.distance / 1000).toFixed(1);
           const mins = Math.round(route.duration / 60);
+          lastRouteStats = { km, mins };
 
           summaryEl.innerHTML = `
             <strong>Ruta del Día (${orderedActs.length} paradas):</strong><br/>
