@@ -342,29 +342,69 @@
       gap: 8px;
     }
 
-    /* Plantilla oculta para exportar Imagen / PDF con itinerario + mapa */
+    /* Plantilla para exportar Imagen / PDF: lista izquierda (50%) y mapa derecha (50%) */
     #exportStage {
       position: fixed;
-      left: -9999px;
+      left: 0;
       top: 0;
-      width: 920px;
+      width: 1120px;
       background: #ffffff;
       color: #1e293b;
-      padding: 24px;
+      padding: 22px;
       border: 1px solid #cbd5e1;
-      z-index: -1;
+      opacity: 0;
+      pointer-events: none;
+      z-index: -10;
     }
-    .export-title { font-size: 1.35rem; font-weight: 800; margin-bottom: 4px; }
-    .export-sub { font-size: 0.9rem; color: #475569; margin-bottom: 14px; }
-    .export-map-box { display: flex; justify-content: center; align-items: center; padding: 8px; }
-    .export-map-box img { max-width: 100%; max-height: 380px; width: auto; height: auto; object-fit: contain; display: block; border-radius: 6px; }
-    .export-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    .export-table th, .export-table td {
+    #exportStage.capturing {
+      opacity: 1;
+      z-index: 5000;
+    }
+    .export-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 4px; }
+    .export-sub { font-size: 0.88rem; color: #475569; margin-bottom: 14px; }
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .export-list-col { display: flex; flex-direction: column; gap: 10px; }
+    .export-item-card {
       border: 1px solid #cbd5e1;
-      padding: 8px 10px;
-      text-align: left;
+      border-left: 5px solid #2563eb;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #f8fafc;
     }
-    .export-table th { background: #1e293b; color: #ffffff; }
+    .export-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .export-item-title { font-size: 0.96rem; font-weight: 700; color: #0f172a; }
+    .export-item-time { font-size: 0.84rem; font-weight: 700; color: #1d4ed8; white-space: nowrap; }
+    .export-item-meta { font-size: 0.82rem; color: #475569; }
+    .export-map-col {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 360px;
+    }
+    .export-map-col img {
+      max-width: 100%;
+      max-height: 460px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      border-radius: 6px;
+    }
 
     /* Vista móvil con 2 pestañas */
     @media (max-width: 900px) {
@@ -459,26 +499,16 @@
     </section>
   </main>
 
-  <!-- Escenario oculto para generar Imagen / PDF -->
+  <!-- Escenario para generar Imagen / PDF (Lista izquierda / Mapa derecha) -->
   <div id="exportStage">
     <div class="export-title" id="expTitle">Itinerario Recreativo</div>
     <div class="export-sub" id="expSub"></div>
-    <div class="export-map-box">
-      <img id="expMapImg" alt="Mapa del itinerario" />
+    <div class="export-grid">
+      <div class="export-list-col" id="expListCol"></div>
+      <div class="export-map-col">
+        <img id="expMapImg" alt="Mapa del itinerario" />
+      </div>
     </div>
-    <table class="export-table">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Hora</th>
-          <th>Actividad</th>
-          <th>Categoría / Tipo</th>
-          <th>Horario</th>
-          <th>Duración</th>
-        </tr>
-      </thead>
-      <tbody id="expTableBody"></tbody>
-    </table>
   </div>
 
   <!-- Modal Agregar Nueva Actividad -->
@@ -1191,8 +1221,67 @@
       showToast("📅 Archivo .ics descargado. Ábrelo o impórtalo en Google Calendar.");
     }
 
-    // --- EXPORTAR IMAGEN / PDF CON ITINERARIO + MAPA ---
-    async function captureMapDataUrl() {
+    // --- EXPORTAR IMAGEN / PDF CON ITINERARIO (IZQ) + MAPA (DER) ---
+    function drawFallbackRouteCanvas(orderedActs) {
+      const c = document.createElement("canvas");
+      c.width = 520;
+      c.height = 420;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      const valid = orderedActs.filter(a => typeof a.lat === "number" && typeof a.lng === "number");
+      if (!valid.length) return "";
+
+      const lats = valid.map(a => a.lat);
+      const lngs = valid.map(a => a.lng);
+      const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+      const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+      const pad = 65;
+
+      const project = (lat, lng) => {
+        const x = (maxLng === minLng)
+          ? c.width / 2
+          : pad + ((lng - minLng) / (maxLng - minLng)) * (c.width - pad * 2);
+        const y = (maxLat === minLat)
+          ? c.height / 2
+          : c.height - pad - ((lat - minLat) / (maxLat - minLat)) * (c.height - pad * 2);
+        return [x, y];
+      };
+
+      const pts = valid.map(a => project(a.lat, a.lng));
+      if (pts.length > 1) {
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+        ctx.stroke();
+      }
+
+      pts.forEach(([x, y], i) => {
+        ctx.fillStyle = getHorarioStyle(valid[i].horario).markerColor;
+        ctx.beginPath();
+        ctx.arc(x, y, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(i + 1), x, y);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(valid[i].nombre.slice(0, 28), x, y + 26);
+      });
+
+      return c.toDataURL("image/png");
+    }
+
+    async function captureMapDataUrl(orderedActs) {
       const mapEl = document.getElementById("map");
       const wasMobileSchedule = window.innerWidth <= 900 && document.body.classList.contains("mobile-view-schedule");
 
@@ -1202,29 +1291,24 @@
       }
 
       map.invalidateSize();
-      const allActs = getAllActivities();
-      const dayItems = (schedules[currentDate] || []).sort((a, b) => a.startMins - b.startMins);
-      const orderedActs = dayItems
-        .map(item => allActs.find(a => a.id === item.activityId))
-        .filter(a => a && a.lat && a.lng);
-      if (orderedActs.length > 0) {
-        const bounds = orderedActs.map(a => [a.lat, a.lng]);
-        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 15, animate: false });
+      const coords = orderedActs.filter(a => a.lat && a.lng).map(a => [a.lat, a.lng]);
+      if (coords.length > 0) {
+        map.fitBounds(coords, { padding: [45, 45], maxZoom: 15, animate: false });
       }
 
-      await new Promise(r => setTimeout(r, 450));
+      await new Promise(r => setTimeout(r, 700));
 
       let dataUrl = "";
       try {
         const canvas = await html2canvas(mapEl, {
           useCORS: true,
-          allowTaint: true,
+          allowTaint: false,
           logging: false,
           scale: 1.5
         });
         dataUrl = canvas.toDataURL("image/png");
       } catch (err) {
-        dataUrl = "";
+        dataUrl = drawFallbackRouteCanvas(orderedActs);
       }
 
       if (wasMobileSchedule) {
@@ -1254,22 +1338,25 @@
         : "";
       document.getElementById("expSub").textContent = `${dayItems.length} actividad(es) programada(s)${statsText}`;
 
-      const tbody = document.getElementById("expTableBody");
-      tbody.innerHTML = "";
+      const listCol = document.getElementById("expListCol");
+      listCol.innerHTML = "";
       dayItems.forEach(({ act, startMins }, idx) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td>${minsToTime(startMins)} – ${minsToTime(startMins + act.duracionmin)}</td>
-          <td><b>${act.nombre}</b></td>
-          <td>${act.categoria} · ${act.tipo}</td>
-          <td>${act.horario}</td>
-          <td>${act.duracionmin} min</td>
+        const st = getHorarioStyle(act.horario);
+        const card = document.createElement("div");
+        card.className = "export-item-card";
+        card.style.borderLeftColor = st.markerColor;
+        card.innerHTML = `
+          <div class="export-item-top">
+            <div class="export-item-title">${idx + 1}. ${act.nombre}</div>
+            <div class="export-item-time">${minsToTime(startMins)} – ${minsToTime(startMins + act.duracionmin)}</div>
+          </div>
+          <div class="export-item-meta">${act.categoria} · ${act.tipo} · ${act.horario} · ${act.duracionmin} min</div>
         `;
-        tbody.appendChild(tr);
+        listCol.appendChild(card);
       });
 
-      const imgSrc = await captureMapDataUrl();
+      const orderedForMap = dayItems.map(x => x.act);
+      const imgSrc = await captureMapDataUrl(orderedForMap);
       const expImg = document.getElementById("expMapImg");
       if (imgSrc) {
         expImg.src = imgSrc;
@@ -1279,12 +1366,22 @@
       }
 
       const stage = document.getElementById("exportStage");
-      return html2canvas(stage, {
-        useCORS: true,
-        allowTaint: true,
-        logging: false,
-        scale: 1.5
-      });
+      stage.classList.add("capturing");
+      await new Promise(r => setTimeout(r, 120));
+
+      let renderedCanvas = null;
+      try {
+        renderedCanvas = await html2canvas(stage, {
+          useCORS: true,
+          allowTaint: true,
+          logging: false,
+          scale: 1.5
+        });
+      } finally {
+        stage.classList.remove("capturing");
+      }
+
+      return renderedCanvas;
     }
 
     async function exportPlanAsImage() {
