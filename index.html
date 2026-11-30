@@ -408,6 +408,25 @@
 
     /* Vista móvil con 2 pestañas */
     @media (max-width: 900px) {
+      header { padding: 8px 12px; gap: 6px; }
+      .header-left { width: 100%; justify-content: space-between; }
+      .header-left h1 { font-size: 0.98rem; }
+      .header-right {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        width: 100%;
+      }
+      .header-right button {
+        width: 100%;
+        padding: 8px 6px;
+        font-size: 0.8rem;
+        text-align: center;
+      }
+      #btnNewAct { grid-column: 1; grid-row: 1; }
+      #btnClearDay { grid-column: 2; grid-row: 1; }
+      #btnExportImg { grid-column: 1; grid-row: 2; }
+      #btnGCal { grid-column: 2; grid-row: 2; }
       .mobile-tabs { display: flex; }
       main {
         display: flex;
@@ -443,11 +462,10 @@
       <input type="date" id="datePicker" />
     </div>
     <div class="header-right">
-      <button class="primary" onclick="openAddModal()">+ Nueva actividad</button>
-      <button class="cal-btn" onclick="downloadDayICS()">📅 Google Calendar (.ics)</button>
-      <button onclick="exportPlanAsImage()">🖼️ Imagen</button>
-      <button onclick="exportPlanAsPDF()">📄 PDF</button>
-      <button onclick="clearDay()">Limpiar día</button>
+      <button id="btnNewAct" class="primary" onclick="openAddModal()">+ Nueva actividad</button>
+      <button id="btnClearDay" onclick="clearDay()">Limpiar día</button>
+      <button id="btnExportImg" onclick="exportPlanAsImage()">🖼️ Descar Imagen</button>
+      <button id="btnGCal" class="cal-btn" onclick="downloadDayICS()">📅 Google Calendar</button>
     </div>
   </header>
 
