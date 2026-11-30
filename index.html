@@ -156,7 +156,19 @@
       color: #1e293b;
       white-space: nowrap;
     }
-    .activity-sub { font-size: 0.76rem; color: #334155; margin-bottom: 4px; text-transform: capitalize; }
+    .activity-sub {
+      font-size: 0.76rem;
+      color: #334155;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .activity-sub-left { text-transform: capitalize; }
+    .activity-sub-right { font-size: 0.74rem; color: #475569; white-space: nowrap; text-align: right; }
+    .activity-meta { font-size: 0.76rem; color: #475569; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .activity-details { color: #334155; font-style: italic; }
     .activity-meta { font-size: 0.76rem; color: #475569; display: flex; justify-content: space-between; align-items: center; }
     .activity-link { color: var(--primary); text-decoration: none; font-weight: 600; }
     .activity-link:hover { text-decoration: underline; }
@@ -1458,9 +1470,12 @@
             <div class="activity-title">${act.nombre}</div>
             <span class="badge-horario">${act.horario}</span>
           </div>
-          <div class="activity-sub">${act.categoria} · ${act.tipo}</div>
+          <div class="activity-sub">
+            <span class="activity-sub-left">${act.categoria} · ${act.tipo}</span>
+            <span class="activity-sub-right">⏱ ${act.duracionmin} min · 🕒 ${act.horaabre}:00-${act.horacierra}:00</span>
+          </div>
           <div class="activity-meta">
-            <span>⏱ ${act.duracionmin} min · 🕒 ${act.horaabre}:00-${act.horacierra}:00</span>
+            <span class="activity-details">${act.detalles ? act.detalles : ""}</span>
             ${act.link ? `<a href="${act.link}" target="_blank" rel="noopener" class="activity-link" onclick="event.stopPropagation()">Ver ↗</a>` : ""}
           </div>
         `;
