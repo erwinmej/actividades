@@ -572,6 +572,7 @@
                 <option value="cena"></option>
                 <option value="café"></option>
                 <option value="paseo"></option>
+                <option value="escape"></option>
                 <option value="juegos de mesa"></option>
                 <option value="cine"></option>
                 <option value="karaoke"></option>
@@ -642,7 +643,7 @@
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
-    // --- CATÁLOGO BASE IMPORTADO DESDE TU EXCEL ---
+    // --- CATÁLOGO BASE IMPORTADO DESDE ACTIVIDADES.XLSX (25 DISPONIBLES) ---
     const BASE_ACTIVITIES = [
   {
     "id": "act-1",
@@ -754,7 +755,7 @@
     "link": "https://maps.app.goo.gl/GJV7sjsxYG79MvNq6",
     "lat": -12.115908,
     "lng": -77.041589,
-    "detalles": "Temática F1"
+    "detalles": "Temática f1"
   },
   {
     "id": "act-9",
@@ -768,24 +769,38 @@
     "link": "https://maps.app.goo.gl/Db6hwcdXX73PZyrQ7",
     "lat": -12.088343,
     "lng": -77.031772,
-    "detalles": "simuladores F1, parece que también es café"
+    "detalles": "simuladores, parece que tambipen es café"
   },
   {
     "id": "act-10",
     "horario": "Variado",
-    "categoria": "almuerzo",
+    "categoria": "escape",
+    "nombre": "Codebreak Perú | Escape Room |",
+    "tipo": "Entretenimiento",
+    "duracionmin": 90,
+    "horaabre": 10,
+    "horacierra": 22,
+    "link": "https://maps.app.goo.gl/fMZRtuAi2QRVb3qa7",
+    "lat": -12.114462,
+    "lng": -77.035888,
+    "detalles": "Para probar"
+  },
+  {
+    "id": "act-11",
+    "horario": "Variado",
+    "categoria": "almuerzo/cena",
     "nombre": "Restaurante Javier (Barranco)",
     "tipo": "Gastronomía",
     "duracionmin": 90,
     "horaabre": 11,
-    "horacierra": 11,
+    "horacierra": 23,
     "link": "https://maps.app.goo.gl/wi4MVGbhsWSZURgH6",
     "lat": -12.149831,
     "lng": -77.023303,
     "detalles": "Vista al mar, aunque depende del sitio creo jj"
   },
   {
-    "id": "act-11",
+    "id": "act-12",
     "horario": "Variado",
     "categoria": "almuerzo/cena",
     "nombre": "Restaurante Comida Coreana NODAJI",
@@ -799,7 +814,7 @@
     "detalles": "Por ir"
   },
   {
-    "id": "act-12",
+    "id": "act-13",
     "horario": "Variado",
     "categoria": "almuerzo/cena",
     "nombre": "Rústica (Costa Verde)",
@@ -813,7 +828,7 @@
     "detalles": "Por la vista al mar"
   },
   {
-    "id": "act-13",
+    "id": "act-14",
     "horario": "Variado",
     "categoria": "paseo",
     "nombre": "Circuito Mágico del Agua",
@@ -827,7 +842,7 @@
     "detalles": "Tarde o noche"
   },
   {
-    "id": "act-14",
+    "id": "act-15",
     "horario": "Variado",
     "categoria": "cine",
     "nombre": "Cineplanet (Mall del Sur)",
@@ -841,7 +856,7 @@
     "detalles": "buscar cartelera según día y hora :P"
   },
   {
-    "id": "act-15",
+    "id": "act-16",
     "horario": "Variado",
     "categoria": "cine",
     "nombre": "Cineplanet (Primavera)",
@@ -855,7 +870,7 @@
     "detalles": "buscar cartelera según día y hora :P"
   },
   {
-    "id": "act-16",
+    "id": "act-17",
     "horario": "Variado",
     "categoria": "cine",
     "nombre": "CineMark (Plaza Lima Sur)",
@@ -869,7 +884,7 @@
     "detalles": "buscar cartelera según día y hora :P"
   },
   {
-    "id": "act-17",
+    "id": "act-18",
     "horario": "Variado",
     "categoria": "cine",
     "nombre": "CinePolis (Miraflores)",
@@ -883,7 +898,7 @@
     "detalles": "buscar cartelera según día y hora :P"
   },
   {
-    "id": "act-18",
+    "id": "act-19",
     "horario": "Noche",
     "categoria": "paseo",
     "nombre": "Tour del miedo Cementerio Presbítero",
@@ -897,7 +912,7 @@
     "detalles": "Para recorrer"
   },
   {
-    "id": "act-19",
+    "id": "act-20",
     "horario": "Noche",
     "categoria": "karaoke",
     "nombre": "Karaoke minibox (boxiss Miraflores)",
@@ -911,7 +926,7 @@
     "detalles": "Para los gallos"
   },
   {
-    "id": "act-20",
+    "id": "act-21",
     "horario": "Noche",
     "categoria": "karaoke",
     "nombre": "Karaoke minibox (boxiss Barranco)",
@@ -925,7 +940,7 @@
     "detalles": "Para los gallos"
   },
   {
-    "id": "act-21",
+    "id": "act-22",
     "horario": "Noche",
     "categoria": "karaoke",
     "nombre": "Karaoke sala (Sopranos Surco)",
@@ -939,7 +954,7 @@
     "detalles": "Para los gallos"
   },
   {
-    "id": "act-22",
+    "id": "act-23",
     "horario": "Noche",
     "categoria": "karaoke",
     "nombre": "Karaoke sala (Sopranos - San Borja)",
@@ -953,7 +968,7 @@
     "detalles": "Para los gallos"
   },
   {
-    "id": "act-23",
+    "id": "act-24",
     "horario": "Noche",
     "categoria": "karaoke",
     "nombre": "Karaoke sala (Stragos - San Borja)",
@@ -967,7 +982,7 @@
     "detalles": "Para los gallos"
   },
   {
-    "id": "act-24",
+    "id": "act-25",
     "horario": "Noche",
     "categoria": "karaoke",
     "nombre": "Karaoke sala (Milenium - SJM)",
